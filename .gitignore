@@ -1,0 +1,8 @@
+.venv/
+.venv_ml/
+__pycache__/
+.pytest_cache/
+*.whl
+data/raw/http_cache/
+*.tmp
+.build/

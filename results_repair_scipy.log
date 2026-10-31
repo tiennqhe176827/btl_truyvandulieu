@@ -1,0 +1,12 @@
+Collecting scipy==1.15.2
+  Using cached scipy-1.15.2-cp312-cp312-win_amd64.whl.metadata (60 kB)
+Using cached scipy-1.15.2-cp312-cp312-win_amd64.whl (40.9 MB)
+Installing collected packages: scipy
+  Attempting uninstall: scipy
+    Found existing installation: scipy 1.15.2
+    Uninstalling scipy-1.15.2:
+      Successfully uninstalled scipy-1.15.2
+Successfully installed scipy-1.15.2
+
+[notice] A new release of pip is available: 25.0.1 -> 26.2.2
+[notice] To update, run: C:\Users\nqt00\OneDrive\Desktop\HUST\Truy vấn dữ liệu\project\.venv\Scripts\python.exe -m pip install --upgrade pip

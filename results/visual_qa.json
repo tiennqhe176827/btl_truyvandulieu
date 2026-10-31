@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "recorded_at": "2026-10-27T16:17:30.667544+07:00",
+  "reviewer": "AI assistant visual inspection; not independent human approval",
+  "report_pages_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "slide_pages_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "rendering": {
+    "report": "Installed Microsoft Word PDF export, then canonical render_docx rasterization with Poppler",
+    "slides": "Installed Microsoft PowerPoint PDF export, then Poppler rasterization"
+  },
+  "checks": [
+    "Vietnamese glyphs and readable text",
+    "No visible clipping or overlaps",
+    "Consistent report tables and slide layouts",
+    "Real experiment charts and declared pilot limits",
+    "20 grouped error cases and 15 slides with speaker notes"
+  ],
+  "sha256": {
+    "reports/BTL_IT5411_NaturalQuestions.docx": "e1c81af6e5dc8cbe0690563051acd183afe451c68d94d557f9302047bc9b0dda",
+    "reports/BTL_IT5411_NaturalQuestions.pdf": "5591b472c0a22f33b4e097e7b7a82271dae5b8d7b41966e4472513d50b0a9d69",
+    "slides/BTL_IT5411_NaturalQuestions.pptx": "d2b4f816849863eec165506d0f6b45bf35c21971f29271c786e9b28651e3c3a2",
+    "slides/BTL_IT5411_NaturalQuestions.pdf": "c446ea1299a70672e516d1b3caecff8d29af0566bed342041bd0985855a561e0"
+  },
+  "presentation_validation": "results/presentation_validation.json",
+  "limits": [
+    "Visual inspection does not constitute scientific peer review",
+    "Rendered equations are images in DOCX",
+    "No claim of manual GUI editing by students"
+  ]
+}

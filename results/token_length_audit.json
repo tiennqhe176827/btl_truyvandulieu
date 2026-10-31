@@ -1,0 +1,10 @@
+{
+  "passages": 93984,
+  "max_model_length": 192,
+  "truncated_passages": 11139,
+  "truncation_fraction": 0.11852017364657814,
+  "subword_length_median": 116.0,
+  "subword_length_p95": 210.0,
+  "includes_title_and_special_tokens": true,
+  "definition": "tokenizer length before truncation, including title prefix and special tokens"
+}

@@ -1,0 +1,618 @@
+PAGE 1
+TRUY VẤN DỮ LIỆU
+Bài 5. Truy vấn dựa trên ngữ nghĩa
+PGS.TS. Lê Thanh Hương
+Trường Công nghệ thông tin và Truyền thông
+Đại học Bách Khoa Hà Nội
+PAGE 2
+Nội dung
+• Các vấn đề đối với tìm kiếm dựa trên so khớp từ
+• Word vectors
+• Transformer
+• BERT
+• Sentence-BERT
+• Sentence Transformer
+• Bi-encoder
+• Inverted index file
+• ColBERT
+• Condenser
+• Datasets
+2
+PAGE 3
+Các vấn đề đối với tìm kiếm dựa trên so khớp từ
+• Xử lý từ phức, từ ghép, từ biến đổi hình thái
+• I love this move -> I loved this movie 
+• Xử lý từ đồng nghĩa
+• I love this move -> I adore this movie 
+• Xử lý kết hợp đặc trưng
+• I love this movie -> I don’t love this movie 
+• I hate this movie -> I don’t hate this movie 
+• Xử lý cấu trúc câu
+• It has an interesting story, but is boring overall
+Subword 
+Models 
+Word 
+Embeddings 
+Neural 
+Networks 
+Sequence 
+Models 
+3
+PAGE 4
+Các vấn đề đối với tìm kiếm dựa trên so khớp từ
+4
+PAGE 5
+Các vấn đề đối với tìm kiếm dựa trên so khớp từ
+5
+PAGE 6
+Biểu diễn vec tơ từ
+6
+PAGE 7
+Biểu diễn vec tơ câu
+7
+PAGE 8
+Độ tương tự
+8
+PAGE 9
+Biểu diễn từ dựa trên ngữ cảnh
+• Ý nghĩa của 1 từ được xác định dựa trên ngữ 
+cảnh xuất hiện của nó
+• Để xây dựng biểu diễn cho từ w, ta dựa trên rất 
+nhiều văn bản có chứa từ w
+9
+PAGE 10
+Word vectors
+• Mỗi từ được biểu diễn bằng một vectơ dày đặc (dense 
+vector) sao cho nó các từ tương tự xuất hiện trong các ngữ 
+cảnh tương tự 
+• Độ tương đồng được đo bằng tích vô hướng của 2 vector
+10
+PAGE 11
+Mô hình word embedding: word2vec
+Ý tưởng:
+• Khởi tạo từ vec tơ ngẫu nhiên
+• Lặp qua mỗi vị trí từ trong toàn bộ tập dữ liệu 
+• Dự đoán các từ xung quanh sử dụng vec tơ từ
+• Học: cập nhật vec tơ sao cho nó dự đoán các từ xung quanh 
+tốt hơn
+• Mô hình word embedding cố gắng học các vec tơ sao cho 
+bắt được tốt độ tương đồng của từ và các chiều ngữ nghĩa 
+quan trọng
+11
+PAGE 12
+Word2vec tối đa hóa hàm mục tiêu bằng cách đưa các từ tương đồng lại gần 
+nhau trong không gian
+12
+PAGE 13
+Huấn luyện word2vec
+Skip-gram: Dự đoán ngữ 
+cảnh khi biết từ trung tâm 
+CBOW: Dự đoán từ trung 
+tâm khi biết ngữ cảnh
+13
+gensim
+PAGE 14
+14
+Transformer
+• Mô hình học sâu chuyển đổi chuỗi 
+đầu vào thành chuỗi đầu ra bằng 
+cách sử dụng kiến trúc encoder – 
+decoder với:
+• Cơ chế multi-head attention
+• Các lớp feed forward
+• Embedding vị trí
+• Transformer chỉ dựa vào các cơ chế 
+attention (không sử dụng LSTM).
+Mô hình Transformer trích xuất đặc 
+trưng cho từng từ bằng cơ chế self-
+attention để xác định mức độ quan 
+trọng của các từ khác trong câu.
+https://medium.com/inside-machine-learning/what-is-a-transformer-d07dd1fbec04
+PAGE 15
+15
+Self-Attention
+• Có thể song song hóa (theo từng lớp)
+
+PAGE 16
+16
+Self (Dot-Product) Attention
+
+PAGE 17
+17
+Self (Dot-Product) Attention
+
+PAGE 18
+18
+Quá trình tính Attention
+• Mục tiêu: xác định từ nào cần được chú ý và mức 
+độ chú ý là bao nhiêu
+1.Tính Attention Scores: 
+2.Áp dụng hàm Softmax lên các điểm này để chuyển đổi thành 
+xác suất:
+3.Kết hợp các Value
+
+PAGE 19
+19
+Minh họa attention ở lớp 5 (trên cùng) 
+
+PAGE 20
+BERT
+• BERT sử dụng Transformer, một cơ chế attention 
+học mối quan hệ ngữ cảnh giữa các từ trong văn 
+bản.
+• Encoder đọc đầu vào văn bản, tất cả các từ một lúc
+• Decoder để tạo ra dự đoán cho nhiệm vụ.
+• Vì mục tiêu của BERT là tạo ra một mô hình ngôn 
+ngữ, nên chỉ cần sử dụng encoder.
+Devlin et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding, 2019
+20
+PAGE 21
+21
+Pre-training và Fine-tuning
+• [CLS] là ký hiệu đặc biệt được thêm vào đầu mỗi ví dụ đầu vào.
+• [SEP] là token đặc biệt dùng để phân tách các đoạn văn.
+Pre-training
+1. Masked LM: Che (mask) 15% tổng số token WordPiece trong mỗi chuỗi một 
+cách ngẫu nhiên.
+2. Next Sentence Prediction: dự đoán 2 câu có phải là 2 câu liền nhau hay không
+
+PAGE 22
+22
+Fine-Tuning
+• Fine tuning 
+ít tốn kém 
+hơn pre-
+training. 
+Được sử 
+dụng cho 
+các down 
+stream 
+task. 
+
+PAGE 23
+Byte-Pair Encoding (BPE) Tokenization
+Các bước huấn luyện:
+1. Bắt đầu bằng cách tách các từ đầu vào thành các ký tự đơn lẻ  (mỗi ký 
+tự tương ứng với một ký hiệu trong từ vựng cuối cùng).
+ Trong thực tế, thường thêm ký hiệu đặc biệt kết thúc từ " " trước 
+khoảng trắng.
+2. Tìm cặp ký hiệu xuất hiện thường xuyên nhất từ từ vựng hiện tại.
+3. Thêm cặp này vào từ vựng, làm tăng kích thước từ vựng lên một đơn 
+vị.
+4. Lặp lại bước (2) và (3) cho đến khi xây dựng đủ số lượng token đã định 
+hoặc không còn cặp ký hiệu mới nào đạt tần suất yêu cầu.
+Sennrich et al. Neural Machine Translationof Rare Words with Subword Units, 2016
+23
+PAGE 24
+BERT-based Models
+• RoBERTa: Robustly Optimized BERT Approach
+● Facebook AI research team
+● Sử dụng 160GB văn bản thay vì 16GB ban đầu dùng để 
+huấn luyện BERT.
+● Tăng số vòng lặp từ 100K lên 500K.
+● Mẫu masking được thay đổi linh hoạt cho dữ liệu huấn 
+luyện.
+● Không dùng nhiệm vụ Next Sentence Prediction
+24
+PAGE 25
+BERT-based Models
+• ALBERT, XLNET, Sentence-BERT, ColBERT
+Độ chính xác trong cuộc thi RACE (SAT-like reading comprehension
+                                                                                                            Liu et al. Roberta:A robustly optimized BERT pretraining approach, 2019        
+Lan et al. ALBERT:A LITE BERT for self-supervisedlearning of language representations, 2020
+ 25
+PAGE 26
+Sentence-BERT
+• Là biến thể của pretrained BERT, sử dụng 
+cấu trúc mạng siamese và triplet để tạo ra 
+các embedding câu, so sánh bằng cosine 
+similarity.
+• SBERT sử dụng cho các tác vụ mà việc áp 
+dụng BERT không khả thi về mặt tính toán. 
+• Ví dụ, phân cụm 10.000 câu bằng 
+phương pháp phân cụm thứ bậc với BERT 
+mất ~ 65 giờ, trong khi SBERT chỉ mất 5 
+giây.
+Reimers and Gurevych. Sentence-BERT:Sentence Embeddings using Siamese BERT-Networks, 2019
+https://www.sbert.net/
+26
+PAGE 27
+Mạng Siamese
+• Mạng Siamese gồm hai nhánh cấu trúc giống nhau, dùng 
+để so sánh hai đầu vào nhằm xác định mức độ tương đồng 
+giữa chúng.
+• Cấu trúc và hoạt động:
+• Đầu vào 2 nhánh có thể là hai câu hoặc hai ảnh
+• Mỗi nhánh sử dụng một mô hình (thường là encoder) để biến đầu 
+vào thành vector embedding.
+• Kết quả embedding từ hai nhánh được so sánh bằng một hàm 
+khoảng cách (như cosine similarity hoặc Euclidean distance).
+• Đầu ra là giá trị độ tương đồng giữa hai đầu vào.
+27
+PAGE 28
+Mạng Triplet
+• Mạng Triplet mở rộng từ mạng Siamese và dùng ba đầu 
+vào để học sự khác biệt giữa các mẫu tương đồng và 
+không tương đồng.
+• Cấu trúc và hoạt động:
+• Ba đầu vào: mẫu chính (Anchor), mẫu positive, mẫu negative
+• Mỗi đầu vào được đưa qua một encoder để tạo ra các embedding 
+vector.
+• Mục tiêu huấn luyện: Tối ưu hóa sao cho:
+d(Anchor, Positive) + margin < d(Anchor, Negative) ] 
+d là khoảng cách, ví dụ: Euclidean distance
+28
+PAGE 29
+Sentence Transformer
+• Sentence Transformer: framework được xây dựng trên nền 
+SBERT, mở rộng với nhiều loại mô hình và ứng dụng.
+▪ Hỗ trợ BERT, RoBERTa, DistilBERT, MiniLM, và các mô hình đa 
+ngôn ngữ.
+▪ Cung cấp môi trường dễ sử dụng với các công cụ tiện lợi để thực 
+hiện các bài toán như:
+o Semantic Search (Tìm kiếm ngữ nghĩa)
+o Text Similarity (Tính độ tương tự văn bản)
+o Clustering (Phân cụm văn bản)
+29
+PAGE 30
+Bi encoder
+• Là một kiến trúc mạng neural 
+encoder trong các mô hình 
+Transformer (như BERT, 
+RoBERTa, Sentence Transformer). 
+• Được thiết kế để biểu diễn các 
+đoạn văn bản thành vector 
+embedding, giúp tối ưu hóa cho 
+các bài toán tìm kiếm ngữ nghĩa
+30
+PAGE 31
+Example
+pip install sentence-transformers
+from sentence_transformers import SentenceTransformer, util
+# Tải mô hình bi-encoder từ Sentence Transformer
+model = SentenceTransformer('all-MiniLM-L6-v2')
+# Danh sách các tài liệu
+documents = [
+"The capital of France is Paris.",
+"Machine learning enables computers to learn from data.",
+"Artificial intelligence is the future.",
+"Paris is known for its art and culture."
+]
+# Mã hóa các tài liệu thành vector embedding
+doc_embeddings = model.encode(documents, convert_to_tensor=True)
+# Câu truy vấn
+query = "What is the capital of France?"
+query_embedding = model.encode(query, convert_to_tensor=True)
+# Tính độ tương tự cosine giữa câu truy vấn và các tài liệu
+scores = util.cos_sim(query_embedding, doc_embeddings)
+# Tìm tài liệu có độ tương tự cao nhất
+best_match_idx = scores.argmax().item()
+print(f"Tài liệu phù hợp nhất: {documents[best_match_idx]}")
+31
+PAGE 32
+Nearest neighbors: good but slow
+32
+PAGE 33
+Solution: Inverted index file
+Các bước xây dựng:
+1. Tạo Embedding:
+o Mỗi tài liệu/truy vấn được chuyển sang dạng vector sử dụng pre-
+trained language model, vd BERT, Sentence Transformers, hoặc 
+PhoBERT.
+o Ví dụ: Câu "apple is a fruit" chuyển thành vector [0.1, 0.3, 0.7, ...].
+2. Gán Semantic Tokens (Quantization): 
+o Vì embedding là dữ liệu liên tục, cần được lượng tử hóa hoặc phân 
+cụm để có thể tìm kiếm.
+o Có thể sử dụng ANN (Approximate Nearest Neighbors) như HNSW, 
+hoặc các kỹ thuật lượng tử hóa vector để ánh xạ vector thành mã 
+hoặc cụm rời rạc.
+o Ví dụ: Một embedding có thể được gán cho cluster ID 42 hoặc 
+semantic token đại diện cho các vector tương tự
+33
+PAGE 34
+Inverted index file
+3. Xây dựng Chỉ mục Ngược:
+o Thay vì lập chỉ mục cho từ, chỉ mục này sẽ ánh xạ token 
+ngữ nghĩa hoặc ID cụm đến các tài liệu chứa chúng.
+o Ví dụ 
+• Cluster 42 → [Doc A, Doc C, Doc F]
+• Cluster 51 → [Doc B, Doc D]
+4. Lưu trữ Metadata:
+o (tùy chọn) lưu metadata (ví dụ: vector norms và top-k 
+embeddings) để tăng tốc quá trình tính độ tương đồng 
+khi truy xuất.
+34
+PAGE 35
+Inverted index file
+Cách hoạt động của Truy vấn ngữ nghĩa
+1. Tạo Embedding cho Truy vấn:
+o Khi người dùng gửi truy vấn (ví dụ: "find fruits related to apple"), truy vấn 
+này được chuyển thành vector embedding.
+2. Lượng tử hóa / Tìm Hàng xóm Gần nhất:
+o Vector truy vấn được ánh xạ tới ID cụm hoặc semantic tokens gần nhất 
+trong chỉ mục ngược.
+o Ví dụ: Query embedding → Cluster 42 (nơi chứa các embedding liên quan 
+đến "fruit").
+3. Tìm kiếm trong Chỉ mục Ngược:
+o Hệ thống truy xuất các tài liệu tương ứng với các cụm liên quan (ví dụ: 
+"Cluster 42 → [Doc A, Doc C, Doc F]").
+4. Xếp hạng Kết quả:
+o Cuối cùng, các tài liệu được xếp hạng lại dựa trên cosine similarity giữa 
+vector truy vấn và embedding của tài liệu.
+35
+PAGE 36
+Hierarchical Navigable Small-World Graphs
+• HNSW là thuật toán Approximate Nearest Neighbor (ANN) dùng để tìm 
+kiếm các phần tử gần nhất trong không gian vector một cách nhanh 
+chóng và hiệu quả. 
+• Cấu trúc đồ thị phân cấp 
+• Xây dựng đồ thị:
+o Khi thêm một điểm dữ liệu mới, HNSW chèn nó vào các lớp từ trên 
+xuống dưới.
+o Ở mỗi lớp, thuật toán chọn các hàng xóm gần nhất và tạo liên kết 
+giữa chúng.
+• Khi tìm kiếm, thuật toán bắt đầu từ lớp cao nhất và dần dần chuyển 
+xuống các lớp thấp hơn, mỗi lần điều hướng đến hàng xóm gần nhất cho 
+đến khi tìm ra điểm gần nhất mong muốn.
+36
+PAGE 37
+Comparison Approximate Nearest Neighbor Methods
+37
+PAGE 38
+Example
+Cho các tài liệu:
+"The capital of France is Paris.",
+"The tallest mountain in the world is Mount Everest.",
+"Python is a popular programming language.",
+"AI is transforming the world.",
+"Blockchain is a distributed ledger technology."
+Cho query:
+     "What is the capital of France?"
+Viết chương trinh thực hiện các việc sau:
+1. Biểu diễn các tài liệu đầu vào thành dạng vector 
+2. Index các tài liệu đó 
+3. Tìm kiếm tài liệu thỏa 1 câu truy vấn cho trước, sử dụng bi-encoder
+38
+PAGE 39
+Example
+!pip install faiss-cpu sentence-transformers
+import faiss
+import numpy as np
+from sentence_transformers import SentenceTransformer
+# 1. Biểu diễn tài liệu và câu truy vấn thành vector
+model = SentenceTransformer('paraphrase-MiniLM-L6-v2')  # Bi-encoder 
+sẵn có, có thể thay bằng PhoBERT nếu cần
+# Dữ liệu tài liệu (một danh sách các văn bản)
+documents = [
+"The capital of France is Paris.",
+"The tallest mountain in the world is Mount Everest.",
+"Python is a popular programming language.",
+"AI is transforming the world.",
+"Blockchain is a distributed ledger technology."
+]
+# Mã hóa các tài liệu thành vector embedding
+doc_embeddings = model.encode(documents, convert_to_tensor=False)
+39
+PAGE 40
+Example
+# 2. Index các tài liệu bằng FAISS
+d = doc_embeddings.shape[1]  # Kích thước vector embedding
+index = faiss.IndexFlatL2(d)  # Sử dụng IndexFlatL2 với khoảng cách 
+Euclidean
+index.add(np.array(doc_embeddings, dtype='float32'))  # Thêm các 
+vector vào index
+print(f"Đã index {index.ntotal} tài liệu.")
+# 3. Tìm kiếm tài liệu dựa trên câu truy vấn
+query = "What is the capital of France?"  # Câu truy vấn
+query_embedding = model.encode(query, 
+convert_to_tensor=False).reshape(1, -1)  # Mã hóa câu truy vấn
+k = 3  # Số lượng tài liệu gần nhất cần tìm
+distances, indices = index.search(np.array(query_embedding, 
+dtype='float32'), k)
+# 4. In kết quả tìm kiếm
+print("\nKết quả tìm kiếm:")
+for i, idx in enumerate(indices[0]):
+print(f"Tài liệu {i+1}: {documents[idx]} (Khoảng cách: 
+{distances[0][i]:.4f})")
+40
+PAGE 41
+ColBERT 
+• ColBERT (Contextualized Late Interaction over BERT): tạo 
+ra vector embedding cho từng token.
+Khattab and Zaharia, Colbert: Efficientand effective passage search via contextualizedlate interaction over BERT, 2020
+41
+PAGE 42
+ColBERT 
+Hoạt động:
+• Cả truy vấn và tài liệu được đưa qua BERT để sinh ra 
+embedding cho từng token.
+• Tương tác muộn (Late Interaction):
+• Khi tính độ tương tự giữa truy vấn và tài liệu, ColBERT không so sánh toàn 
+bộ embedding mà sử dụng các phép max-sim, cho phép chỉ lấy giá trị 
+tương tự cao nhất giữa từng cặp token liên quan.
+• Tính tổng điểm tương tự:
+• Sau khi tìm độ tương tự lớn nhất giữa các token của truy vấn và tài liệu, 
+các điểm số được cộng lại để tạo thành điểm tổng hợp cho toàn bộ tài liệu.
+42
+PAGE 43
+ColBERT 
+• Ưu điểm:
+• Nhanh và chính xác: Kết hợp giữa mã hóa độc lập (nhanh) và 
+tương tác ngữ cảnh (chính xác).
+• Khả năng mở rộng: Phù hợp cho các hệ thống tìm kiếm quy mô 
+lớn.
+• Tích hợp dễ dàng với FAISS để tăng tốc độ tìm kiếm.
+• Nhược điểm:
+• Tốn không gian lưu trữ: Vì cần lưu trữ embedding cho từng token 
+của tài liệu.
+• Phức tạp hơn bi-encoder: Do cần tính toán tương tác giữa các 
+token trong quá trình tìm kiếm. 
+43
+PAGE 44
+Condenser
+• BERT không tối ưu cho retrieval; ColBERT có thể gặp vấn 
+đề về tốc độ và tài nguyên.
+• Condenser khắc phục những hạn chế này bằng cách cô 
+đọng thông tin quan trọng hơn từ tài liệu.
+46
+PAGE 45
+Condenser
+• Nhờ quá trình Pretrained đặc biệt, khả năng mã hóa tài liệu nhanh, 
+Condenser là lựa chọn lý tưởng cho các hệ thống semantic search quy 
+mô lớn.
+L. Gao and J. Callan, “Condenser: A pre-training architecture for dense retrieval,” EMNLP 2021. 
+47
+PAGE 46
+Condenser
+Hoạt động:
+• Chiến lược Pretrained kết hợp thông tin từ nhiều tầng trong 
+mạng → cô đọng thông tin ngữ nghĩa quan trọng vào vector 
+embedding cuối cùng.
+• Condenser hoạt động tốt trong các hệ thống bi-encoder. Khi 
+tích hợp với FAISS, nó cho phép mã hóa tài liệu nhanh 
+chóng và hiệu quả hơn
+48
+PAGE 47
+Datasets
+51
+PAGE 48
+MS-MARCO
+• Nguồn dữ liệu phong phú: Các câu hỏi được lấy từ lịch 
+sử tìm kiếm thực của người dùng Bing, phản ánh nhu cầu 
+thực tế.
+• Tính đa dạng về ngữ cảnh: Câu hỏi và tài liệu đi kèm 
+thuộc nhiều chủ đề khác nhau như y tế, khoa học, du lịch, 
+văn hóa, v.v.
+• Khó khăn: Dữ liệu có thể không rõ ràng hoặc chứa nhiều 
+thông tin nhiễu, yêu cầu hệ thống phải hiểu ngôn ngữ tự 
+nhiên ở mức sâu.
+52
+PAGE 49
+Các tác vụ trong MS-MARCO
+• Passage Ranking: Xếp hạng đoạn văn dựa trên truy vấn.
+o Quy mô: Khoảng 8.8 triệu đoạn văn từ các trang web phổ biến.
+• Document Ranking: Xếp hạng tài liệu dựa trên truy vấn.
+o Quy mô: 3.2 triệu tài liệu.
+o Khó khăn: Xử lý tài liệu yêu cầu hệ thống phải chọn lọc thông tin một 
+cách hiệu quả.
+• Question Answering: Trả lời câu hỏi từ đoạn văn hoặc tài liệu được 
+cung cấp.
+o Quy mô: 100,000 câu hỏi từ người dùng thực tế trên công cụ tìm 
+kiếm Bing, kèm theo các câu trả lời ngắn được trích xuất.
+• Conversational Search: Tìm kiếm hội thoại liên tục, trong đó mỗi truy 
+vấn có ngữ cảnh từ các câu hỏi trước.
+o Tính năng : Xử lý ngữ cảnh liên phiên để cung cấp câu trả lời chính 
+xác hơn.
+53
+PAGE 50
+BM42: New Baseline for Hybrid Search
+• BM42 khắc phục hạn chế của BM25 và các mô hình hiện đại dựa trên 
+transformer như SPLADE. 
+• Kết hợp khả năng tìm kiếm vector thưa của BM25 với sức mạnh của 
+các mô hình transformer, tận dụng ma trận attention để đánh giá mức 
+độ quan trọng của các từ trong tài liệu.
+• So với SPLADE, BM42 vượt trội nhờ hiệu quả tính toán cao hơn, tiết 
+kiệm bộ nhớ hơn và xử lý token đơn giản hơn. 
+• BM42: New Baseline for Hybrid Search – Qdrant
+• Qdrant Unveils BM42: A Cutting-Edge Pure Vector-Based Hybrid Search Algorithm Optimizing RAG 
+and AI Applications - MarkTechPost
+• hybrid_retrieval_bm42.ipynb – Colab
+• GitHub - qdrant/bm42_eval: Evaluation of bm42 sparse indexing algorithm
+PAGE 51
+55
+Spare vector search – Nhắc lại BM25
+Term importance with Corpora Term importance with Document 
+
+PAGE 52
+56
+Spare vector search
+BM25 
+Longer document: web page, paper, books Shorter documents: chunk in RAG
+• Hạn chế về độ dài tài liệu: BM25 hoạt động tốt với các 
+tài liệu dài như trang web hoặc sách, nhưng trong RAG, 
+tài liệu được chia thành các đoạn nhỏ cố định.
+• Giảm tầm quan trọng của từ khóa: Tần suất xuất hiện 
+từ (term frequency) không còn hiệu quả trong các đoạn 
+văn ngắn, nơi từ chỉ xuất hiện 0 hoặc 1 lần, làm giảm 
+độ phù hợp của BM25 khi áp dụng cho RAG.
+PAGE 53
+57
+SPLADE
+• Phiên bản state-of-the-art so với BM25 – SPLADE
+• Các tài liệu được biểu diễn dưới dạng vec tơ thưa, với mỗi 
+token là 1 phần tử của vector thưa.
+• Gán tất cả trọng số cho các token, vì vậy chúng ta sẽ không 
+cần phải lo lắng về số liệu thống kê và siêu tham số.
+• Nhược điểm:
+• Bộ tách từ không hợp lý
+• Mở rộng token tốn kém
+• Phụ thuộc vào miền và ngôn ngữ
+• Thời gian suy diễn: chậm, yêu cầu GPU để thực hiện suy diễn trong 
+thời gian hợp lý.
+PAGE 54
+58
+BM42
+• [CLS] token đại diện cho cả 
+câu trong tác vụ phân loại
+• Công thức BM42 :
+
+PAGE 55
+59
+BM42
+• [CLS] token đại diện 
+cho cả câu trong tác vụ 
+phân loại
+• Công thức BM42 :
+"unbelievable" -> 
+["un", "##believ", 
+"##able"]
+Chia từ thành subword, sau 
+khi lấy attention thì trộn lại
+Vấn đề tách từ 
+PAGE 56
+Embedding  process
+60
+• Các từ được 
+nhúng vào vector 
+dày đặc để biểu 
+diễn ngữ nghĩa.
+• Tính khoảng cách 
+bằng cách sử 
+dụng độ tương 
+đồng cosine hoặc 
+tích vô hướng.
+• Một số framework 
+phổ biến: OpenAI 
+Embedding, 
+Sentence 
+Transformer, 
+Google 
+Embedding.
+Dense vector search
+
+PAGE 57
+61
+Dense vector search
+• IVF (Inverted Index File)
+• IVF chia không gian tìm kiếm thành các vùng khác nhau (cụm) bằng cách áp 
+dụng các phương pháp phân cụm (thường là K-Means) trên tập dữ liệu
+• HSWS (Hierarchical Navigable Small-World Graphs): thuật 
+toán Approximate Nearest Neighbor (ANN) dùng để tìm kiếm các phần 
+tử gần nhất trong không gian vector một cách nhanh chóng và hiệu quả. 
+PAGE 58
+62
+Hybrid search - Xếp hạng
+Tìm kiếm dày 
+đặc và thưa 
+được thực 
+hiện riêng, sau 
+đó chuẩn hóa 
+điểm số và 
+gộp/rerank để 
+liệt kê kết quả.
+
+PAGE 59
+63
+Hybrid search – Gộp
+• Điểm của tìm kiếm dày đặc và thưa được chuẩn hóa và kết hợp để có 
+được điểm số cuối cùng, sau đó được sử dụng trong việc xếp hạng.

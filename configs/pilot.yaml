@@ -1,0 +1,23 @@
+dataset:
+  repository: rongzhangibm/NaturalQuestionsV2
+  revision: 440f897b86f89278e310fc28e6f5d57df5fc3039
+  raw_train_rows: 1500
+  raw_dev_rows: 500
+  max_transfer_mib_per_split: 1024
+  max_passage_tokens: 160
+  overlap_tokens: 32
+training:
+  seed: 5411
+  epochs: 3
+  batch_size: 4
+  gradient_accumulation: 8
+  max_length: 192
+  learning_rate: 0.00002
+  weight_decay: 0.01
+  temperature: 0.05
+  mixed_precision: true
+  gradient_checkpointing: true
+retrieval:
+  depth: 100
+  rrf_k: 60
+  rerank_depth: 30

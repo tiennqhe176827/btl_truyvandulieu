@@ -1,0 +1,16 @@
+Processing c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\torch-2.6.0+cu124-cp312-cp312-win_amd64.whl
+Requirement already satisfied: filelock in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (3.18.0)
+Requirement already satisfied: typing-extensions>=4.10.0 in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (4.16.0)
+Requirement already satisfied: networkx in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (3.7)
+Requirement already satisfied: jinja2 in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (3.1.6)
+Requirement already satisfied: fsspec in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (2025.3.2)
+Requirement already satisfied: setuptools in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (84.2.1)
+Requirement already satisfied: sympy==1.13.1 in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from torch==2.6.0+cu124) (1.13.1)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from sympy==1.13.1->torch==2.6.0+cu124) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\nqt00\onedrive\desktop\hust\truy vấn dữ liệu\project\.venv\lib\site-packages (from jinja2->torch==2.6.0+cu124) (3.0.4)
+Installing collected packages: torch
+  Attempting uninstall: torch
+    Found existing installation: torch 2.6.0
+    Uninstalling torch-2.6.0:
+      Successfully uninstalled torch-2.6.0
+Successfully installed torch-2.6.0+cu124

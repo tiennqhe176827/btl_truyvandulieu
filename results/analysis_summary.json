@@ -1,0 +1,97 @@
+{
+  "case_counts": {
+    "bm25_hit_dense_miss": 9,
+    "dense_hit_bm25_miss": 52,
+    "fine_tuning_improved": 64,
+    "fine_tuning_degraded": 50,
+    "reranking_changed": 180
+  },
+  "selected_cases": 20,
+  "ablations": [
+    {
+      "comparison": "E3 minus E2",
+      "delta_MRR@100": 0.01877472141963108,
+      "cluster_bootstrap_95_interval": [
+        -0.007260897148094201,
+        0.044103609522901065
+      ],
+      "n_document_clusters": 178,
+      "replicates": 1000,
+      "seed": 5411
+    },
+    {
+      "comparison": "E4 minus E2",
+      "delta_MRR@100": 0.05044816872278631,
+      "cluster_bootstrap_95_interval": [
+        0.003761269593660919,
+        0.09597519366297733
+      ],
+      "n_document_clusters": 178,
+      "replicates": 1000,
+      "seed": 5411
+    },
+    {
+      "comparison": "E4 minus E3",
+      "delta_MRR@100": 0.03167344730315523,
+      "cluster_bootstrap_95_interval": [
+        -0.008331702803278995,
+        0.06967725638119011
+      ],
+      "n_document_clusters": 178,
+      "replicates": 1000,
+      "seed": 5411
+    },
+    {
+      "comparison": "E5 minus E4",
+      "delta_MRR@100": -0.038851605191612335,
+      "cluster_bootstrap_95_interval": [
+        -0.09515156910120118,
+        0.01608030244686363
+      ],
+      "n_document_clusters": 178,
+      "replicates": 1000,
+      "seed": 5411
+    },
+    {
+      "comparison": "E6 minus E5",
+      "delta_MRR@100": 0.09040476514685136,
+      "cluster_bootstrap_95_interval": [
+        0.04252089306292992,
+        0.13828722484025563
+      ],
+      "n_document_clusters": 178,
+      "replicates": 1000,
+      "seed": 5411
+    }
+  ],
+  "training": {
+    "random": {
+      "status": "trained",
+      "arm": "random",
+      "optimizer_updates": 63,
+      "epochs": 3,
+      "wall_seconds_this_invocation": 688.7387425000002,
+      "peak_allocated_gpu_mib": 620.53955078125,
+      "peak_reserved_gpu_mib": 1322.0,
+      "best_validation_MRR@100": 0.5352517605957847,
+      "parameter_delta_l2_last_vs_pretrained": 0.5234709818094798,
+      "final_microbatch": 4,
+      "final_accumulation": 8,
+      "notes": "GPU figures are torch allocator peaks, not full nvidia-smi device/process usage. Resume timing is per invocation."
+    },
+    "hard": {
+      "status": "trained",
+      "arm": "hard",
+      "optimizer_updates": 63,
+      "epochs": 3,
+      "wall_seconds_this_invocation": 703.5590266000004,
+      "peak_allocated_gpu_mib": 622.1396484375,
+      "peak_reserved_gpu_mib": 1236.0,
+      "best_validation_MRR@100": 0.5218897045200304,
+      "parameter_delta_l2_last_vs_pretrained": 0.7860051320257948,
+      "final_microbatch": 4,
+      "final_accumulation": 8,
+      "notes": "GPU figures are torch allocator peaks, not full nvidia-smi device/process usage. Resume timing is per invocation."
+    }
+  }
+}

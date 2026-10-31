@@ -1,0 +1,19 @@
+# Python 3.12. Install CUDA torch first using scripts/bootstrap.ps1 for RTX 4 GB.
+torch==2.6.0
+transformers==4.51.3
+sentence-transformers==4.1.0
+numpy==2.2.5
+faiss-cpu==1.11.0
+rank-bm25==0.2.2
+pyarrow==20.0.0
+scikit-learn==1.6.1
+scipy==1.15.2
+gradio==5.29.0
+gradio-client==1.10.0
+pydantic==2.11.10
+matplotlib==3.10.1
+pytest==8.3.5
+PyYAML==6.0.2
+huggingface-hub==0.30.2
+safetensors==0.5.3
+requests==2.32.3

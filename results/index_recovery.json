@@ -1,0 +1,16 @@
+{
+  "reason": "FAISS narrow C file API does not handle Vietnamese Windows paths",
+  "solution": "serialize/deserialize index through Python Unicode-aware bytes IO",
+  "sample_indices": [
+    0,
+    46992,
+    93983
+  ],
+  "max_absolute_vector_error": 8.725328370928764e-08,
+  "embedding_shape": [
+    93984,
+    384
+  ],
+  "weights_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91"
+}

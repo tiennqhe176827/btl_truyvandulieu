@@ -1,0 +1,246 @@
+Encoded 8192/93984
+Encoded 16384/93984
+Encoded 24576/93984
+Encoded 32768/93984
+Encoded 40960/93984
+Encoded 49152/93984
+Encoded 57344/93984
+Encoded 65536/93984
+Encoded 73728/93984
+Encoded 81920/93984
+Encoded 90112/93984
+E3 validation 50
+E3 validation 100
+E3 validation 150
+{
+  "experiment": "E3",
+  "method": "MiniLM Random",
+  "split": "validation",
+  "n_queries": 165,
+  "n_passages": 93984,
+  "Recall@1": 0.2694363526169334,
+  "Recall@5": 0.5384547011770242,
+  "Recall@10": 0.6978622939875209,
+  "Hit@1": 0.4121212121212121,
+  "Hit@5": 0.6909090909090909,
+  "Hit@10": 0.8121212121212121,
+  "MRR@100": 0.5352517605957847,
+  "MAP@100": 0.4716834087245028,
+  "nDCG@10": 0.5375045284309024,
+  "Average Query Latency ms": 32.822983636326555,
+  "p95_latency_ms": 49.778239999795915,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "22f236cdea4878303851b9016ec54f4bbbe8ea5e4995a03a0203fe469ceb3603",
+  "depth": 100,
+  "rerank_depth": null,
+  "rrf_k": null,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+E3 test 50
+E3 test 100
+E3 test 150
+{
+  "experiment": "E3",
+  "method": "MiniLM Random",
+  "split": "test",
+  "n_queries": 180,
+  "n_passages": 93984,
+  "Recall@1": 0.22324024810866916,
+  "Recall@5": 0.5783347907060113,
+  "Recall@10": 0.7101673947679921,
+  "Hit@1": 0.3388888888888889,
+  "Hit@5": 0.7388888888888889,
+  "Hit@10": 0.8388888888888889,
+  "MRR@100": 0.5204490915909142,
+  "MAP@100": 0.47665066353063384,
+  "nDCG@10": 0.5421350200969945,
+  "Average Query Latency ms": 31.904365555525754,
+  "p95_latency_ms": 38.31624499971439,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "ec8e1cf0d5da728843f68fb0b0cfb3824ee70ceb60fc3801dbf8f3de73c12bd4",
+  "depth": 100,
+  "rerank_depth": null,
+  "rrf_k": null,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+Encoded 8192/93984
+Encoded 16384/93984
+Encoded 24576/93984
+Encoded 32768/93984
+Encoded 40960/93984
+Encoded 49152/93984
+Encoded 57344/93984
+Encoded 65536/93984
+Encoded 73728/93984
+Encoded 81920/93984
+Encoded 90112/93984
+E4 validation 50
+E4 validation 100
+E4 validation 150
+{
+  "experiment": "E4",
+  "method": "MiniLM Hard",
+  "split": "validation",
+  "n_queries": 165,
+  "n_passages": 93984,
+  "Recall@1": 0.24063404381462455,
+  "Recall@5": 0.5363440627732824,
+  "Recall@10": 0.7114073942237074,
+  "Hit@1": 0.37575757575757573,
+  "Hit@5": 0.696969696969697,
+  "Hit@10": 0.8424242424242424,
+  "MRR@100": 0.5218897045200304,
+  "MAP@100": 0.4579323737283767,
+  "nDCG@10": 0.5318574660839003,
+  "Average Query Latency ms": 32.98497878786844,
+  "p95_latency_ms": 51.33954000011726,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "22f236cdea4878303851b9016ec54f4bbbe8ea5e4995a03a0203fe469ceb3603",
+  "depth": 100,
+  "rerank_depth": null,
+  "rrf_k": null,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+E4 test 50
+E4 test 100
+E4 test 150
+{
+  "experiment": "E4",
+  "method": "MiniLM Hard",
+  "split": "test",
+  "n_queries": 180,
+  "n_passages": 93984,
+  "Recall@1": 0.23528878112211443,
+  "Recall@5": 0.5784027977908625,
+  "Recall@10": 0.6913736955014017,
+  "Hit@1": 0.36666666666666664,
+  "Hit@5": 0.7444444444444445,
+  "Hit@10": 0.8333333333333334,
+  "MRR@100": 0.5521225388940695,
+  "MAP@100": 0.5011122486150872,
+  "nDCG@10": 0.5587548716948612,
+  "Average Query Latency ms": 33.810269444469064,
+  "p95_latency_ms": 52.27555500023298,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "ec8e1cf0d5da728843f68fb0b0cfb3824ee70ceb60fc3801dbf8f3de73c12bd4",
+  "depth": 100,
+  "rerank_depth": null,
+  "rrf_k": null,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+E5 validation 50
+E5 validation 100
+E5 validation 150
+{
+  "experiment": "E5",
+  "method": "BM25 + Hard + RRF",
+  "split": "validation",
+  "n_queries": 165,
+  "n_passages": 93984,
+  "Recall@1": 0.25038873356931435,
+  "Recall@5": 0.5003790064543241,
+  "Recall@10": 0.6472393668037951,
+  "Hit@1": 0.37575757575757573,
+  "Hit@5": 0.6666666666666666,
+  "Hit@10": 0.793939393939394,
+  "MRR@100": 0.510449331179214,
+  "MAP@100": 0.4306711455871236,
+  "nDCG@10": 0.49501428562848,
+  "Average Query Latency ms": 207.44431272722233,
+  "p95_latency_ms": 351.87045999955444,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "22f236cdea4878303851b9016ec54f4bbbe8ea5e4995a03a0203fe469ceb3603",
+  "depth": 100,
+  "rerank_depth": null,
+  "rrf_k": 60,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+E5 test 50
+E5 test 100
+E5 test 150
+{
+  "experiment": "E5",
+  "method": "BM25 + Hard + RRF",
+  "split": "test",
+  "n_queries": 180,
+  "n_passages": 93984,
+  "Recall@1": 0.2727318010651344,
+  "Recall@5": 0.5405834486536242,
+  "Recall@10": 0.6407794441361071,
+  "Hit@1": 0.37777777777777777,
+  "Hit@5": 0.6833333333333333,
+  "Hit@10": 0.7888888888888889,
+  "MRR@100": 0.5132709337024572,
+  "MAP@100": 0.4677159847252617,
+  "nDCG@10": 0.5120860089727634,
+  "Average Query Latency ms": 291.8723394444644,
+  "p95_latency_ms": 417.40837000070314,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "ec8e1cf0d5da728843f68fb0b0cfb3824ee70ceb60fc3801dbf8f3de73c12bd4",
+  "depth": 100,
+  "rerank_depth": null,
+  "rrf_k": 60,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+E6 validation 50
+E6 validation 100
+E6 validation 150
+{
+  "experiment": "E6",
+  "method": "Hybrid + Cross-Encoder",
+  "split": "validation",
+  "n_queries": 165,
+  "n_passages": 93984,
+  "Recall@1": 0.32917661235719314,
+  "Recall@5": 0.6427553430638729,
+  "Recall@10": 0.7574806449851822,
+  "Hit@1": 0.46060606060606063,
+  "Hit@5": 0.8,
+  "Hit@10": 0.8909090909090909,
+  "MRR@100": 0.6085048563012754,
+  "MAP@100": 0.5359456173061254,
+  "nDCG@10": 0.6105865851843056,
+  "Average Query Latency ms": 391.8632721212458,
+  "p95_latency_ms": 576.8562200004452,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "22f236cdea4878303851b9016ec54f4bbbe8ea5e4995a03a0203fe469ceb3603",
+  "depth": 100,
+  "rerank_depth": 30,
+  "rrf_k": 60,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}
+E6 test 50
+E6 test 100
+E6 test 150
+{
+  "experiment": "E6",
+  "method": "Hybrid + Cross-Encoder",
+  "split": "test",
+  "n_queries": 180,
+  "n_passages": 93984,
+  "Recall@1": 0.33050717384050715,
+  "Recall@5": 0.6225435117869328,
+  "Recall@10": 0.7083244231380196,
+  "Hit@1": 0.4444444444444444,
+  "Hit@5": 0.8055555555555556,
+  "Hit@10": 0.8611111111111112,
+  "MRR@100": 0.6036756988493085,
+  "MAP@100": 0.539608434670406,
+  "nDCG@10": 0.5935621536015401,
+  "Average Query Latency ms": 427.0379555555337,
+  "p95_latency_ms": 569.7448800000074,
+  "corpus_sha256": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "queries_sha256": "ec8e1cf0d5da728843f68fb0b0cfb3824ee70ceb60fc3801dbf8f3de73c12bd4",
+  "depth": 100,
+  "rerank_depth": 30,
+  "rrf_k": 60,
+  "latency_protocol": "single queries, synchronized GPU, warmup excluded, includes query encoding/search/fusion/reranking, excludes model/index loading; not a repeated latency benchmark",
+  "device": "cuda"
+}

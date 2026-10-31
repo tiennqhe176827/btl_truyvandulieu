@@ -1,0 +1,17 @@
+sentence-transformers/all-MiniLM-L6-v2 tokenizer.json
+sentence-transformers/all-MiniLM-L6-v2 tokenizer_config.json
+sentence-transformers/all-MiniLM-L6-v2 special_tokens_map.json
+sentence-transformers/all-MiniLM-L6-v2 vocab.txt
+sentence-transformers/all-MiniLM-L6-v2 model.safetensors
+sentence-transformers/all-MiniLM-L6-v2 sentence_bert_config.json
+sentence-transformers/all-MiniLM-L6-v2 modules.json
+sentence-transformers/all-MiniLM-L6-v2 1_Pooling/config.json
+sentence-transformers/all-MiniLM-L6-v2 config_sentence_transformers.json
+Downloaded sentence-transformers/all-MiniLM-L6-v2 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+cross-encoder/ms-marco-MiniLM-L6-v2 config.json
+cross-encoder/ms-marco-MiniLM-L6-v2 tokenizer.json
+cross-encoder/ms-marco-MiniLM-L6-v2 tokenizer_config.json
+cross-encoder/ms-marco-MiniLM-L6-v2 special_tokens_map.json
+cross-encoder/ms-marco-MiniLM-L6-v2 vocab.txt
+cross-encoder/ms-marco-MiniLM-L6-v2 model.safetensors
+Downloaded cross-encoder/ms-marco-MiniLM-L6-v2 233902d25c440f23af6f7d6e94d2946bac0bee0a

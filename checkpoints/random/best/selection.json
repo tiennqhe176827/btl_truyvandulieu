@@ -1,0 +1,5 @@
+{
+  "epoch": 1,
+  "validation_MRR@100": 0.5352517605957847,
+  "selection": "validation only"
+}

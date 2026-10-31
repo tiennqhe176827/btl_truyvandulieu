@@ -1,0 +1,8 @@
+{
+  "files": [
+    "results\\validation\\E1_metrics.json",
+    "results\\test\\E1_metrics.json"
+  ],
+  "field": "device",
+  "reason": "E1 executes BM25 on CPU; initial metadata reported global CUDA availability. Numeric metrics and rankings unchanged."
+}

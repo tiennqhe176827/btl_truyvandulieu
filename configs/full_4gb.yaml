@@ -1,0 +1,24 @@
+# Planned full experiment; NOT a claim that it has been executed.
+# Aim for 10k-20k valid training triplets after filtering.
+# Use --source google for 35k raw rows spanning original NQ shards.
+dataset:
+  raw_train_rows: 35000
+  raw_dev_rows: 3000
+  source: google
+  max_passage_tokens: 160
+  overlap_tokens: 32
+training:
+  seed: 5411
+  epochs: 3
+  batch_size: 4
+  gradient_accumulation: 8
+  max_length: 192
+  learning_rate: 0.00002
+  weight_decay: 0.01
+  temperature: 0.05
+  mixed_precision: true
+  gradient_checkpointing: true
+retrieval:
+  depth: 100
+  rrf_k: 60
+  rerank_depth: 30

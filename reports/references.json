@@ -1,0 +1,106 @@
+[
+  {
+    "id": 1,
+    "authors": "Tom Kwiatkowski và cộng sự",
+    "year": 2019,
+    "title": "Natural Questions a Benchmark for Question Answering Research",
+    "url": "https://research.google/pubs/natural-questions-a-benchmark-for-question-answering-research/",
+    "use": "Nguồn gốc câu hỏi, long answer, short answer và giới hạn nhãn"
+  },
+  {
+    "id": 2,
+    "authors": "Stephen Robertson và Hugo Zaragoza",
+    "year": 2009,
+    "title": "The Probabilistic Relevance Framework BM25 and Beyond",
+    "url": "https://www.nowpublishers.com/article/DownloadEBook/INR-019",
+    "use": "BM25 và khuôn khổ xác suất"
+  },
+  {
+    "id": 3,
+    "authors": "Vladimir Karpukhin và cộng sự",
+    "year": 2020,
+    "title": "Dense Passage Retrieval for Open Domain Question Answering",
+    "url": "https://aclanthology.org/2020.emnlp-main.550/",
+    "use": "Bi-Encoder và negative sampling trong retrieval"
+  },
+  {
+    "id": 4,
+    "authors": "Nils Reimers và Iryna Gurevych",
+    "year": 2019,
+    "title": "Sentence BERT Sentence Embeddings using Siamese BERT Networks",
+    "url": "https://aclanthology.org/D19-1410/",
+    "use": "Sentence embeddings, Siamese và triplet"
+  },
+  {
+    "id": 5,
+    "authors": "Aaron van den Oord, Yazhe Li và Oriol Vinyals",
+    "year": 2018,
+    "title": "Representation Learning with Contrastive Predictive Coding",
+    "url": "https://arxiv.org/abs/1807.03748",
+    "use": "Cơ sở học tương phản và lấy mẫu âm"
+  },
+  {
+    "id": 6,
+    "authors": "Lee Xiong và cộng sự",
+    "year": 2021,
+    "title": "Approximate Nearest Neighbor Negative Contrastive Learning for Dense Text Retrieval",
+    "url": "https://openreview.net/pdf?id=zeFrfgyZln",
+    "use": "Động cơ hard negatives; dự án dùng BM25 tĩnh, không triển khai ANCE"
+  },
+  {
+    "id": 7,
+    "authors": "Gordon V. Cormack, Charles L. A. Clarke và Stefan Büttcher",
+    "year": 2009,
+    "title": "Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods",
+    "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+    "use": "Hợp nhất thứ hạng RRF"
+  },
+  {
+    "id": 8,
+    "authors": "Rodrigo Nogueira và Kyunghyun Cho",
+    "year": 2019,
+    "title": "Passage Re ranking with BERT",
+    "url": "https://arxiv.org/abs/1901.04085",
+    "use": "Cross-Encoder và re-ranking"
+  },
+  {
+    "id": 9,
+    "authors": "Sentence Transformers",
+    "year": null,
+    "title": "all MiniLM L6 v2 model card",
+    "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+    "use": "Mean pooling, vector 384 chiều, chuẩn hóa và trọng số pretrained"
+  },
+  {
+    "id": 10,
+    "authors": "Sentence Transformers",
+    "year": null,
+    "title": "ms marco MiniLM L6 v2 Cross Encoder model card",
+    "url": "https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2",
+    "use": "Re-ranking bằng logit của checkpoint pretrained MS MARCO"
+  },
+  {
+    "id": 11,
+    "authors": "rongzhangibm",
+    "year": 2022,
+    "title": "NaturalQuestionsV2 repository and nq.py",
+    "url": "https://huggingface.co/datasets/rongzhangibm/NaturalQuestionsV2",
+    "use": "Mirror thực tế, schema và nguồn Google gốc; revision được ghim trong manifest"
+  },
+  {
+    "id": 12,
+    "authors": "Jeff Johnson, Matthijs Douze và Hervé Jégou",
+    "year": 2017,
+    "title": "Billion scale similarity search with GPUs",
+    "url": "https://arxiv.org/abs/1702.08734",
+    "use": "Thư viện FAISS; dự án chạy IndexFlatIP trên CPU, không dùng kết quả GPU trong bài báo làm số liệu dự án"
+  },
+  {
+    "id": 13,
+    "authors": "PGS.TS. Lê Thanh Hương",
+    "year": null,
+    "title": "Slide IT5411 do người dùng cung cấp",
+    "url": null,
+    "use": "2.DanhGiaKetQuaTKTT.pdf trang 16, 40–42, 45, 49, 54–56; 3.TimKiemXacSuat.pdf phần Okapi BM25; 5. Semantic Search.pdf phần Bi encoder; 6. Rerank_New.pdf trang 4, 5, 7; bản cục bộ không xuất bản lại"
+  }
+]
