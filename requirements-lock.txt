@@ -81,3 +81,4 @@ tzdata==2026.5
 urllib3==2.8.0
 uvicorn==0.54.0
 websockets==15.0.1
+python-docx==1.2.0

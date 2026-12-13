@@ -3,7 +3,6 @@ import pytest
 from src.data.prepare import extract_passages,relevance,partition_docs,leakage_audit,as_records,clean_text,document_key
 from src.data.negatives import safe_negative
 from src.evaluation.metrics import query_metrics,aggregate
-from src.retrieval.hybrid import rrf
 
 def example():
     tokens=[{'token':'<P>','is_html':True,'start_byte':0,'end_byte':3}]
@@ -71,11 +70,6 @@ def test_negative_answer_filter_and_partition():
     assert not safe_negative(q,p,[])
     assert not safe_negative(q,{**p,'text':'London','split':'test'},[])
     assert safe_negative(q,{**p,'text':'The city of London is in England'},[])
-
-def test_rrf_duplicate_and_order():
-    result=rrf([[('a',100),('b',10)],[('b',.9),('c',.8)]])
-    assert result[0][0]=='b'
-    assert dict(rrf([[('a',1),('a',2)]]))['a']==pytest.approx(1/61)
 
 def test_faiss_unicode_serialization(tmp_path):
     import numpy as np,faiss

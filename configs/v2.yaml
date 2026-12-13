@@ -1,0 +1,11 @@
+seed: 5411
+epochs: 4
+patience: 2
+batch_size: 12
+temperature: 0.04
+learning_rate: 0.000015
+warmup: 0.10
+weight_decay: 0.01
+rerank_depth: 40
+cross_lr: 0.000008
+cross_epochs: 4

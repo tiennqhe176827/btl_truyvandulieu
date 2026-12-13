@@ -1,0 +1,138 @@
+{
+  "status": "passed",
+  "methods": {
+    "E1": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:950:1045:0e845abc",
+        "05e1b92d693dd2b7:1270:1303:de881ca1",
+        "bc71c9388ec9471f:2251:2411:d2d11514"
+      ],
+      "timing": {
+        "selected_ms": 132.47,
+        "comparison_ms": 240.28
+      }
+    },
+    "E2": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:1270:1303:de881ca1"
+      ],
+      "timing": {
+        "selected_ms": 13.61,
+        "comparison_ms": 14.08
+      }
+    },
+    "E7": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:629:700:25dc7c80"
+      ],
+      "timing": {
+        "selected_ms": 13.6,
+        "comparison_ms": 14.63
+      }
+    },
+    "E8": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:1142:1302:67b04d32"
+      ],
+      "timing": {
+        "selected_ms": 118.27,
+        "comparison_ms": 15.16
+      }
+    },
+    "E9": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:750:910:27a5fdb0"
+      ],
+      "timing": {
+        "selected_ms": 92.72,
+        "comparison_ms": 90.56
+      }
+    },
+    "E10": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:1142:1302:67b04d32"
+      ],
+      "timing": {
+        "selected_ms": 85.5,
+        "comparison_ms": 11.53
+      }
+    },
+    "E11": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:750:910:27a5fdb0"
+      ],
+      "timing": {
+        "selected_ms": 83.51,
+        "comparison_ms": 85.79
+      }
+    },
+    "E12": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:344:504:e5a54049"
+      ],
+      "timing": {
+        "selected_ms": 14.55,
+        "comparison_ms": 14.12
+      }
+    },
+    "E13": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:750:910:27a5fdb0"
+      ],
+      "timing": {
+        "selected_ms": 86.24,
+        "comparison_ms": 85.87
+      }
+    },
+    "E14": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:472:546:ce4e4f10"
+      ],
+      "timing": {
+        "selected_ms": 14.15,
+        "comparison_ms": 14.09
+      }
+    },
+    "E15": {
+      "query": "what purpose did seasonal monsoon winds have on trade",
+      "top3": [
+        "05e1b92d693dd2b7:162:284:023330c0",
+        "05e1b92d693dd2b7:45:160:f30412a2",
+        "05e1b92d693dd2b7:750:910:27a5fdb0"
+      ],
+      "timing": {
+        "selected_ms": 84.01,
+        "comparison_ms": 84.23
+      }
+    }
+  },
+  "scope": "Gradio callbacks, no browser"
+}

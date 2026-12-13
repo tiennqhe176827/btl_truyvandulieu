@@ -82,7 +82,7 @@ def normalize_google(row):
 def acquire_google(split,count,max_mib):
     """Optional scale-up source explicitly referenced in the mirror's nq.py.
 
-    This is a separately identified source/sample, not the pilot mirror prefix.
+    This is a separately identified source/sample, not the mirror prefix.
     Write one row at a time, so 35k full HTML documents are never held in RAM.
     """
     path=ROOT/'data/raw'/f'{split}.jsonl'; path.parent.mkdir(parents=True,exist_ok=True)
@@ -102,7 +102,7 @@ def acquire_google(split,count,max_mib):
     temporary.replace(path)
     dump_json(path.with_suffix('.manifest.json'),{'dataset':'Google NQ v1.0 original','mirror_reference':DATASET,
              'source_urls':sources,'actual_rows':n,'downloaded_bytes':transferred,'sha256':file_hash(path),
-             'sampling':'sequential original shards, different sample from mirror pilot','status':'complete_requested_subset'})
+             'sampling':'sequential original shards, different sample from mirror subset','status':'complete_requested_subset'})
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--train',type=int,default=1500); p.add_argument('--dev',type=int,default=500)

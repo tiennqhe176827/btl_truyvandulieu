@@ -1,0 +1,41 @@
+{
+  "config": {
+    "seed": 5411,
+    "epochs": 4,
+    "patience": 2,
+    "batch_size": 12,
+    "temperature": 0.04,
+    "learning_rate": 1.5e-05,
+    "warmup": 0.1,
+    "weight_decay": 0.01,
+    "rerank_depth": 40,
+    "cross_lr": 8e-06,
+    "cross_epochs": 4
+  },
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "peak_mib": 1045.0068359375,
+  "seconds": 1241.3759999999995,
+  "updates": 1100,
+  "selected_epoch": 11,
+  "validation_mrr": 0.5742884997680413,
+  "validation_precision": "fp16 autocast",
+  "weights": "cd427b1f4af399a76658b7e72d13b98305ab1179723367779d4b0da742bd9848",
+  "mining": "d225a20fa19abaa8224557d05526b4efd92abf9b4f42242d0bf8a23f6947b4d5",
+  "validation": "22f236cdea4878303851b9016ec54f4bbbe8ea5e4995a03a0203fe469ceb3603",
+  "extension": {
+    "additional_epochs": 8,
+    "patience": 3,
+    "dense_lr": 5e-06,
+    "cross_lr": 3e-06
+  },
+  "finish": {
+    "total_epochs": 20,
+    "dense_lr": 3e-06,
+    "cross_lr": 2e-06
+  },
+  "restart": {
+    "after_epoch": 9,
+    "from_epoch": 6,
+    "source_sha256": "12e161364ff97e40fdb244405a114def43e19347d966d36a590891dcdee07ae2"
+  }
+}

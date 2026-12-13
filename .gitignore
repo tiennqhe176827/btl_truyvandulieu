@@ -2,7 +2,15 @@
 .venv_ml/
 __pycache__/
 .pytest_cache/
+*.pyc
 *.whl
-data/raw/http_cache/
+*.log
 *.tmp
 .build/
+.chart-data-*/
+data/raw/http_cache/
+results/indices/
+checkpoints/v2/initial/
+checkpoints/v2/continuation/
+checkpoints/v2/final/
+BTL_IT5411_NaturalQuestions_V2.zip

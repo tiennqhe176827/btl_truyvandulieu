@@ -18,3 +18,5 @@
 /results/indices/E3/index.faiss filter=lfs diff=lfs merge=lfs -text
 /results/indices/E4/embeddings.npy filter=lfs diff=lfs merge=lfs -text
 /results/indices/E4/index.faiss filter=lfs diff=lfs merge=lfs -text
+/checkpoints/v2/cross/best/model.safetensors filter=lfs diff=lfs merge=lfs -text
+/checkpoints/v2/dense/best/model.safetensors filter=lfs diff=lfs merge=lfs -text

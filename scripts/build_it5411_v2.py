@@ -1,0 +1,206 @@
+"""Build the IT5411 written report from archived experiment records and lecture assets."""
+from pathlib import Path
+from docx import Document
+from docx.shared import Cm, Pt, RGBColor
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+import json
+R=Path(__file__).resolve().parents[1]
+res=R/'results/v2'
+assets=R/'reports/assets/v2'
+def js(p): return json.loads(p.read_text(encoding='utf8'))
+def rows(fn):return {r['experiment']:r for r in js(res/fn/'comparison.json')}
+a,b=rows('test'),rows('validation')
+pairs=js(res/'paired.json')['comparisons']
+assert js(res/'audit.json')['methods']==len(a)==len(b)==11
+def fmt(x,d=4):return f'{x:.{d}f}'.replace('.',',')
+def pct(x):return fmt(100*x,2)+' %'
+def diff(x):return ('+' if x>0 else '')+fmt(x)
+def metric(k):return [fmt(a[k]['MRR@100']),pct(a[k]['Recall@10']),str(round(180*a[k]['Hit@1']))]
+doc=Document()
+s=doc.sections[0];s.page_width=Cm(21);s.page_height=Cm(29.7);s.left_margin=Cm(2.15);s.right_margin=Cm(2.15);s.top_margin=Cm(2.25);s.bottom_margin=Cm(2.1);s.header_distance=Cm(.95);s.footer_distance=Cm(1)
+red='B62034';ink='1B2027';gray='495463'
+def style(run,size=12,color=ink,bold=False,font='Arial'):
+ run.font.name=font;run.font.size=Pt(size);run.bold=bold;run.font.color.rgb=RGBColor.from_string(color);return run
+def field(p,code):
+ el=OxmlElement('w:fldSimple');el.set(qn('w:instr'),code);p._p.append(el)
+def config(p,bef=0,aft=7,space=1.18,align=0):
+ f=p.paragraph_format;f.space_before=Pt(bef);f.space_after=Pt(aft);f.line_spacing=space;p.alignment=align;return p
+def para(t,sz=12,c=ink,bold=False,bef=0,aft=8,align=0,space=1.18,st=None):
+ p=config(doc.add_paragraph(style=st),bef,aft,space,align);style(p.add_run(t),sz,c,bold);return p
+def sub(t):return para(t,15,red,True,8,5,st='Heading 2')
+def small(t):return para(t,10,gray,False,4,7,space=1.14)
+def eq(t):return para(t,14,ink,True,6,10,1)
+def page(title):
+ p=para(title,22,ink,True,0,13,space=1.08,st='Heading 1');p.paragraph_format.page_break_before=True
+def pic(img,w):
+ p=config(doc.add_paragraph(),4,5,1,1);p.add_run().add_picture(str(assets/img),width=Cm(w))
+def table(data,widths,hi=(),sz=11,pad=5):
+ t=doc.add_table(rows=0,cols=len(widths));t.autofit=False
+ for col,w in zip(t.columns,widths):col.width=Cm(w)
+ for i,row in enumerate(data):
+  rr=t.add_row();props=rr._tr.get_or_add_trPr();props.append(OxmlElement('w:cantSplit'))
+  if i==0:props.append(OxmlElement('w:tblHeader'))
+  for j,(cell,txt,w) in enumerate(zip(rr.cells,row,widths,strict=True)):
+   cell.width=Cm(w);cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+   bg=OxmlElement('w:shd');bg.set(qn('w:fill'),red if not i else 'FCE8E8' if i in hi else 'F0F2F4' if i%2 else 'FAFAFB');cell._tc.get_or_add_tcPr().append(bg)
+   p=config(cell.paragraphs[0],pad,pad,1.06,0 if not j or len(str(txt))>22 else 1)
+   style(p.add_run(str(txt)),sz,'FFFFFF' if not i else '8E1226' if i in hi else ink,not i or i in hi)
+ return t
+for st in ['Normal','Title','Heading 1','Heading 2']:
+ stl=doc.styles[st];stl.font.name='Arial';stl.font.size=Pt(12)
+ pr=stl.element.get_or_add_pPr()
+ for k in list(pr):
+  if k.tag==qn('w:pBdr'):pr.remove(k)
+h=config(s.header.paragraphs[0],0,0,1)
+style(h.add_run('ĐẠI HỌC BÁCH KHOA HÀ NỘI'),9,red,True);style(h.add_run('      IT5411     TRUY VẤN DỮ LIỆU'),9,gray,True)
+f=config(s.footer.paragraphs[0],0,0,1,2);style(f.add_run('Natural Questions      /      '),9,gray);field(f,'PAGE')
+doc.core_properties.title='Truy xuất đoạn văn trên Natural Questions'
+doc.core_properties.author='Nhóm bài tập lớn IT5411'
+para('TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG',11,red,True,20,29)
+para('Truy xuất đoạn văn trên\nNatural Questions',29,'000000',True,0,12,space=1.06,st='Title')
+para('Tinh chỉnh MiniLM và Cross-Encoder',19,red,True,0,22)
+para('Báo cáo bài tập lớn IT5411',13,gray,True)
+para('Nhóm thực hiện gồm Tiến, Long, Đăng, Kì Anh và Toàn',11,gray,False,0,24)
+sub('Kết quả chính')
+para('Trên 180 câu hỏi kiểm thử, MiniLM sau tinh chỉnh đưa đoạn có nhãn đúng lên hạng nhất ở 88 câu, nhiều hơn mô hình gốc 28 câu. Khi ghép thêm Cross-Encoder và điểm cấu trúc, hệ thống tìm đúng ngay hạng nhất ở 100 câu.')
+table([['Phương pháp','MRR@100','Recall@10','Đúng hạng 1'],*[[name,*metric(k)] for k,name in [('E2','MiniLM gốc'),('E7','MiniLM tinh chỉnh'),('E13','Hệ thống đầy đủ')]]],[6,3.45,3.45,3.8],[2])
+small('Kết quả trên cùng 93.984 đoạn Wikipedia. Cột cuối đếm số câu có ít nhất một đoạn đúng ở hạng nhất. Mẫu kiểm thử nội bộ lấy từ tập development của Natural Questions.')
+sub('Câu hỏi nghiên cứu')
+para('Mức cải thiện nào đến từ việc tinh chỉnh bộ truy xuất? Khi giữ nguyên danh sách ứng viên, việc huấn luyện thêm bộ xếp hạng lại có giúp tìm thấy bằng chứng sớm hơn không?')
+small('Nội dung gồm dữ liệu và kiến trúc ở trang 2–5, thiết kế đánh giá và huấn luyện ở trang 6–7, kết quả và phân tích lỗi ở trang 8–12, kết luận và tài liệu tham khảo ở trang 13.')
+page('1   Bài toán và dữ liệu')
+para('Với một câu hỏi tiếng Anh, hệ thống trả về danh sách các đoạn Wikipedia theo mức độ liên quan. Đơn vị đánh giá là đoạn văn. Một bài có thể chứa hàng chục đoạn cùng nhắc đến chủ đề nhưng chỉ vài đoạn cung cấp bằng chứng cần tìm.')
+sub('Xây dựng tập đoạn văn')
+para('Từ 1.500 bản ghi train và 500 bản ghi development của Natural Questions, nhóm tách các vùng văn bản cấp cao thành cửa sổ tối đa 160 token nội dung, chồng lấn 32 token. Mỗi cửa sổ phải có ít nhất 20 token. Việc cắt đoạn diễn ra trước khi đối chiếu nhãn.')
+para('Một đoạn nhận nhãn dương khi nằm hoàn toàn trong một vùng trả lời dài mà người gán nhãn đã đánh dấu. Một câu có thể có nhiều đoạn dương. Các đoạn chưa có nhãn vẫn tham gia tìm kiếm và nhận điểm liên quan bằng 0 khi tính chỉ số.')
+table([['Tập','Số câu hỏi','Số đoạn','Cặp có nhãn đúng'],['Huấn luyện','650','70.281','1.371'],['Validation','165','12.088','515'],['Kiểm thử','180','11.615','684'],['Tổng','995','93.984','2.570']],[4.1,3.6,3.7,5.3],[4])
+small('Nguồn số liệu trong data/processed/statistics.json. Mỗi lần đánh giá đều tìm trên toàn bộ kho 93.984 đoạn, kể cả đoạn thuộc tài liệu của các câu không có nhãn.')
+sub('Kiểm soát trùng lặp')
+para('Nhóm chia tập theo bài Wikipedia, loại 26 bản ghi train trùng bài với development và cách ly văn bản trùng giữa các tập. Trong phần còn lại, 917 câu thiếu đáp án dài và 62 câu không còn đoạn hợp lệ. Kết quả kiểm tra không phát hiện trùng bài, đoạn văn chuẩn hóa hay câu hỏi chuẩn hóa giữa các tập.')
+sub('Điểm yếu của mô hình gốc')
+para('Trên 165 câu validation, MiniLM gốc tìm đúng bài ở hạng 1 cho 148 câu. Chỉ 66 câu có đoạn đúng ngay hạng 1. Với 82 câu còn lại trong nhóm 148 câu, mô hình đã tìm đúng bài nhưng ưu tiên đoạn chưa có nhãn. Quan sát này dẫn tới việc bổ sung mẫu âm cùng bài.')
+page('2   Kiến trúc truy xuất hai tầng')
+para('Bi-Encoder tìm nhanh các ứng viên từ kho văn bản. Cross-Encoder sau đó đọc chung câu hỏi và từng đoạn để phân biệt những ứng viên gần nhau. Hai mô hình học riêng và có tiêu chí chọn trọng số riêng.')
+pic('pipeline.jpg',16)
+small('Hình 1. Kiến trúc Retrieve và Re-rank trong bài giảng 6. Rerank_New.pdf, trang 6. Bản triển khai bổ sung điểm cấu trúc sau bước chấm cặp ở cấu hình E13.')
+sub('Mã hóa độc lập bằng MiniLM')
+para('Hai nhánh dùng chung trọng số all-MiniLM-L6-v2. Nhánh truy vấn nhận câu hỏi q. Nhánh tài liệu nhận tiêu đề bài, dấu phân cách [SEP] và nội dung đoạn d. Mỗi đầu vào dài tối đa 192 token sau khi qua bộ tách từ của mô hình.')
+para('Mô hình lấy trung bình các vector token có mặt nạ hợp lệ, bỏ phần đệm, rồi chuẩn hóa L2 để thu vector 384 chiều. Tích vô hướng của hai vector đơn vị bằng độ tương tự cosine.')
+eq('s(q, d) = u(q)ᵀ v(d) = cos(u(q), v(d))')
+sub('Lập chỉ mục và xử lý truy vấn')
+para('Nhóm mã hóa trước 93.984 đoạn và lưu vector vào FAISS IndexFlatIP trên CPU. Khi nhận câu hỏi, hệ thống chỉ cần mã hóa câu hỏi một lần rồi tìm chính xác 100 đoạn có tích vô hướng cao nhất. Khi đổi trọng số MiniLM, nhóm mã hóa lại kho văn bản để hai phía dùng cùng không gian biểu diễn.')
+para('Cross-Encoder chấm lại 40 đoạn đầu. Hệ thống giữ nguyên thứ tự từ hạng 41 đến 100, nên bộ xếp hạng lại không thể đưa một đoạn ngoài nhóm 40 lên hạng nhất.')
+page('3   Mẫu âm khó và học tương phản')
+para('Một đoạn nói về đúng nhân vật nhưng không chứa thông tin mà câu hỏi yêu cầu là một mẫu âm khó. Nếu nhận diện chủ đề đã đủ để phân biệt hai đoạn, mô hình ít có cơ hội học chi tiết quyết định câu trả lời.')
+sub('Khai thác ứng viên trên tập huấn luyện')
+para('Nhóm dùng MiniLM gốc để xếp các đoạn theo cosine trong 70.281 đoạn thuộc train. Với mỗi câu, nhóm giữ tối đa sáu đoạn cùng bài và sáu đoạn khác bài sau khi lọc. Các đoạn dương ưu tiên chứa đáp án ngắn, sau đó ưu tiên cosine cao.')
+table([['Nhóm mẫu âm','Số cặp','Mục tiêu học'],['Cùng bài','3.700','Chọn đoạn chứa bằng chứng trong cùng chủ đề.'],['Khác bài','3.900','Loại đoạn giống về nghĩa nhưng nhắc đến đối tượng khác.']],[4.5,2.6,9.6],(),11,6)
+small('Nguồn số liệu trong results/v2/mining.json. Có 644/650 câu có mẫu âm cùng bài. Sáu câu còn lại dùng hai đoạn âm khác bài. Kho 7.600 cặp là nguồn lấy mẫu, không phải số câu hỏi độc lập.')
+sub('Loại trừ các mẫu có nguy cơ gán nhãn sai')
+para('Bộ lọc bỏ đoạn dương đã biết, văn bản trùng, đoạn chứa cụm đáp án ngắn và đoạn có độ trùng tập từ Jaccard với đoạn dương vượt 0,5. Trong cùng bài, nhóm còn loại cửa sổ giao với đoạn dương hoặc xuất phát từ cùng vùng ứng viên. Các quy tắc này vẫn có thể bỏ sót câu trả lời diễn đạt khác.')
+sub('Hàm mất mát của Bi-Encoder')
+para('Mỗi batch có 12 câu. Mỗi câu đóng góp một đoạn dương và hai đoạn âm. Mô hình so sánh một câu với tối đa 36 đoạn trong batch. Mặt nạ loại ứng viên của câu khác nếu trùng bài đích hoặc trùng nội dung dương. Các đoạn âm cùng bài đã qua lọc của chính câu đang xét vẫn tham gia.')
+eq('L(q) = −log [ exp(s⁺ / τ) / Σⱼ exp(sⱼ / τ) ]')
+para('Trong đó s⁺ là điểm cosine của đoạn dương, sⱼ là điểm của từng ứng viên hợp lệ và τ = 0,04. Khi một đoạn âm có điểm cao, nó làm mẫu số lớn hơn. Quá trình tối ưu khuyến khích mô hình nâng điểm tương đối của đoạn dương.')
+page('4   Xếp hạng lại với Cross-Encoder')
+para('Khi câu hỏi yêu cầu tên người đóng vai một nhân vật, cả bản tóm tắt phim lẫn tiểu sử diễn viên đều có thể gần câu hỏi. Cross-Encoder đọc hai văn bản trong cùng chuỗi để xét quan hệ giữa các từ của câu hỏi và bằng chứng trong đoạn.')
+sub('Đầu vào và điểm liên quan')
+para('Mô hình ms-marco-MiniLM-L6-v2 nhận cặp câu hỏi và đoạn văn có tiêu đề, với tối đa 256 token. Mỗi cặp nhận một điểm thực, gọi là logit. Logit dùng để sắp thứ tự các ứng viên của cùng truy vấn. Giá trị này không phải xác suất đã hiệu chuẩn.')
+table([['Đặc điểm','Bi-Encoder','Cross-Encoder'],['Cách mã hóa','Hai đầu vào độc lập, chung trọng số','Câu hỏi và đoạn cùng một chuỗi'],['Đầu ra','Hai vector 384 chiều','Một điểm liên quan'],['Khi truy vấn','Tìm trong 93.984 đoạn','Chấm lại 40 ứng viên'],['Cách học','Tối đa 36 đoạn mỗi câu','Bốn đoạn mỗi câu']],[4.1,6.3,6.3],(),10.6,5)
+sub('Học xếp hạng theo nhóm')
+para('Mỗi batch có sáu câu hỏi. Mỗi câu ghép với một đoạn dương và ba đoạn âm riêng biệt, tạo thành 24 cặp. Mô hình chia bốn logit của mỗi câu cho 2 rồi tính cross-entropy với đoạn dương là đích. Mỗi câu vì thế có một nhóm cạnh tranh riêng.')
+eq('L(q) = −log [ exp(z⁺ / 2) / Σⱼ exp(zⱼ / 2) ]')
+sub('Bổ sung đặc trưng cấu trúc')
+para('Một mô hình tuyến tính học từ 3.700 cặp cùng bài bằng mất mát logistic theo cặp và điều chuẩn L2. Bảy đặc trưng gồm vị trí bắt đầu, hai cờ trước token 100 và 500, độ lệch của cửa sổ, độ dài đoạn, cờ đủ 160 token và độ dài vùng gốc.')
+para('Điểm cuối bằng điểm ngữ nghĩa cộng α lần điểm tuyến tính. Validation chọn α = 0,025 khi bổ sung vào cosine của MiniLM tinh chỉnh và α = 1,0 khi bổ sung vào logit của Cross-Encoder tinh chỉnh.')
+page('5   Thiết kế đánh giá')
+para('Nhóm chọn MRR@100 làm chỉ số chính vì người tìm kiếm thường đọc kết quả đầu tiên trước. Recall@10 bổ sung thông tin về độ bao phủ khi một câu có nhiều đoạn đúng. Mọi cấu hình dùng cùng 180 câu kiểm thử và cùng bộ nhãn.')
+sub('Chỉ số và cách diễn giải')
+table([['Chỉ số','Cách tính trên từng câu hỏi'],['MRR@100','Lấy nghịch đảo hạng của đoạn đúng đầu tiên. Cho 0 nếu không có đoạn đúng trong 100 kết quả.'],['Recall@10','Chia số đoạn đúng trong 10 kết quả đầu cho tổng số đoạn đúng đã biết của câu.'],['Hit@1','Ghi 1 nếu kết quả đầu tiên có nhãn đúng, ngược lại ghi 0.'],['nDCG@10','Tính tổng độ liên quan nhị phân có chiết khấu theo thứ hạng rồi chia cho giá trị lý tưởng.']],[3.75,12.95],(),11,6)
+small('Các chỉ số cuối là trung bình theo câu. Nếu hai đoạn đúng ở hạng 2 và 15, câu đó có RR bằng 0,5, Recall@10 bằng 50% và Hit@1 bằng 0.')
+sub('So sánh có kiểm soát')
+para('Ở tầng truy xuất, nhóm giữ nguyên văn bản đầu vào, phép chuẩn hóa và tìm kiếm cosine. Chỉ trọng số MiniLM thay đổi. Ở tầng xếp hạng lại, hai Cross-Encoder nhận đúng cùng 40 ứng viên của từng câu và giữ nguyên phần đuôi.')
+para('Với điểm cấu trúc, nhóm so sánh có và không cộng điểm trên cùng một danh sách. Hai phiên bản mô hình còn dùng chung lưới hệ số để kiểm tra liệu tinh chỉnh còn tạo khác biệt khi cả hai bên đều biết vị trí và độ dài.')
+sub('Độ bất định của chênh lệch')
+para('Nhóm ghép kết quả theo câu hỏi rồi lấy mẫu lại 10.000 lần theo 178 cụm bài Wikipedia. Khoảng tin cậy 95% lấy hai phân vị 2,5% và 97,5%. Cách lấy mẫu theo bài giữ các câu có chung văn bản nguồn trong cùng cụm. Nếu khoảng chứa 0, dữ liệu chưa tách được mức tăng khỏi biến động của mẫu.')
+page('6   Huấn luyện và chọn trọng số')
+para('Nhóm huấn luyện riêng từng mô hình trong 20 epoch cộng dồn trên NVIDIA GeForce RTX 3050 Ti Laptop 4 GB, seed 5411. AdamW dùng hệ số suy giảm trọng số 0,01. Nhóm giới hạn chuẩn gradient ở 1 và dùng FP16 tự động để tiết kiệm bộ nhớ.')
+sub('Lịch học ba giai đoạn')
+table([['Giai đoạn','MiniLM','Cross-Encoder'],['Khởi đầu','Epoch 1–4, LR 1,5 × 10⁻⁵','Epoch 1–4, LR 8 × 10⁻⁶'],['Giảm tốc độ học','Epoch 5–9, LR 5 × 10⁻⁶','Epoch 5–10, LR 3 × 10⁻⁶'],['Hoàn tất','Epoch 10–20, LR 3 × 10⁻⁶','Epoch 11–20, LR 2 × 10⁻⁶'],['Số lần cập nhật','1.100','2.180']],[4.05,6.325,6.325],(),10.4,6)
+small('LR là tốc độ học cực đại. Mỗi giai đoạn tăng tốc độ học trong 10% số bước đầu rồi giảm tuyến tính. Khi chuyển giai đoạn, nhóm nạp lại trọng số tốt nhất và khởi tạo lại AdamW.')
+para('MiniLM bắt đầu giai đoạn cuối từ trọng số epoch 6 sau 9 lượt. Cross-Encoder bắt đầu từ trọng số epoch 7 sau 10 lượt. Do có bước nạp lại, số epoch biểu thị tổng số lượt đã chạy. Mỗi mô hình có một lịch sử validation liên tục để chọn trọng số.')
+sub('Tiêu chí chọn trọng số')
+table([['Mô hình','Epoch chọn','MRR cao nhất','MRR epoch 20'],['MiniLM','11','0,5743','0,5578'],['Cross-Encoder','7','0,6515','0,6333']],[4.6,3.5,4.2,4.4],(),11,6)
+para('MiniLM tìm trên toàn kho khi tính validation. Cross-Encoder xếp lại 40 ứng viên cố định của MiniLM gốc. Hai cột MRR chỉ so sánh được giữa các epoch của cùng mô hình. Đánh giá cuối dùng FP32, nên thứ hạng sát nhau có thể thay đổi nhẹ.',bef=9)
+para('Ở epoch 17, loss của MiniLM là 0,1629, thấp hơn 0,2333 ở epoch 11. MRR validation lại giảm từ 0,5743 xuống 0,5620. Vì vậy, nhóm chọn epoch 11 theo khả năng xếp hạng, thay vì dùng loss thấp nhất làm tiêu chí.')
+small('Nguồn trong checkpoints/v2/dense và checkpoints/v2/cross, các tệp epochs.json và selection.json.')
+page('7   Mức cải thiện của MiniLM')
+para('Trên cùng một kho văn bản và với cùng cách tính cosine, MiniLM tinh chỉnh xếp đúng đoạn ở hạng nhất cho thêm 28 câu hỏi. So sánh này diễn ra trước mọi bước xếp hạng lại, nên phản ánh riêng tác dụng của trọng số bộ truy xuất.')
+table([['Bộ truy xuất','MRR@100','Recall@10','Hit@1'],*[[name,fmt(a[k]['MRR@100']),pct(a[k]['Recall@10']),pct(a[k]['Hit@1'])] for k,name in [('E1','BM25'),('E2','MiniLM gốc'),('E7','MiniLM tinh chỉnh')]]],[6,3.6,3.7,3.4],[3])
+small('BM25 tìm theo từ khóa. Hai dòng MiniLM dùng chung kiến trúc, đầu vào và chỉ mục tìm kiếm chính xác. Nhóm xây lại vector tài liệu tương ứng với từng bộ trọng số.')
+sub('Mức tăng tuyệt đối và tương đối')
+para('MRR@100 tăng từ 0,5017 lên 0,6311. Chênh lệch tuyệt đối là 0,1294. Lấy chênh lệch chia cho điểm gốc cho mức tăng tương đối 25,8%. Khoảng tin cậy 95% của chênh lệch tuyệt đối nằm từ 0,0801 đến 0,1789.')
+para('Recall@10 tăng 4,64 điểm phần trăm, với khoảng tin cậy từ 0,88 đến 8,38 điểm phần trăm. Xét vị trí đoạn dương đầu tiên trong top 100, 77 câu tăng hạng, 67 câu giữ nguyên và 36 câu giảm hạng.')
+sub('Hai mô hình tìm đúng những câu nào')
+table([['Kết quả hạng 1','Tinh chỉnh đúng','Tinh chỉnh sai','Tổng'],['Bản gốc đúng','49','11','60'],['Bản gốc sai','39','81','120'],['Tổng','88','92','180']],[4.7,4.65,4.55,2.8],[3],10.9,6)
+para('Có 39 câu chuyển từ sai sang đúng và 11 câu chuyển theo chiều ngược lại. Hiệu số 28 câu tương ứng mức tăng Hit@1 từ 33,33% lên 48,89%. Đây là số câu tăng ròng. Nó khác số câu tăng hạng vì một đoạn có thể đi từ hạng 10 lên hạng 2 mà vẫn chưa đứng đầu.',bef=9)
+small('Nguồn đối chiếu theo mã câu hỏi trong results/test/E2_rankings.jsonl và results/v2/test/E7_rankings.jsonl. Chênh lệch dùng giá trị chưa làm tròn.')
+page('8   Hiệu quả của Cross-Encoder')
+para('Nhóm đánh giá hai phiên bản Cross-Encoder trên đúng cùng 40 ứng viên của mỗi truy vấn. Thực nghiệm lặp lại với hai nguồn ứng viên để tránh nhầm mức tăng do bộ truy xuất với mức tăng do bộ xếp hạng lại.')
+table([['Nguồn 40 ứng viên','Bộ xếp hạng lại','MRR@100','Recall@10','Hạng 1'],*[[src,ce,*metric(k)] for k,src,ce in [('E8','MiniLM gốc','Gốc'),('E9','MiniLM gốc','Tinh chỉnh'),('E10','MiniLM tinh chỉnh','Gốc'),('E11','MiniLM tinh chỉnh','Tinh chỉnh')]]],[4.5,3.85,3.0,3.1,2.25],[2,4],10,6)
+small('Cột cuối đếm số câu có đoạn đúng ở hạng 1. Các cặp so sánh lần lượt tương ứng E8 với E9 và E10 với E11 trong bảng kết quả.')
+sub('Cùng đầu vào từ MiniLM gốc')
+para('MRR@100 tăng 0,0481, với khoảng tin cậy 95% từ 0,0076 đến 0,0880. Số câu đúng hạng nhất tăng từ 83 lên 94. Mức tăng Recall@10 là 2,71 điểm phần trăm, nhưng khoảng tin cậy từ −0,10 đến 5,62 điểm phần trăm vẫn chứa 0.')
+sub('Cùng đầu vào từ MiniLM tinh chỉnh')
+para('MRR@100 tăng 0,0425 với khoảng tin cậy 95% từ 0,0001 đến 0,0840. Cận dưới rất gần 0. Đoạn đúng đầu tiên tăng hạng ở 52 câu, giữ hạng ở 99 câu và giảm hạng ở 29 câu. Số câu có kết quả đúng ngay hạng 1 tăng từ 84 lên 94.')
+para('Khi dùng bộ xếp hạng gốc trên MiniLM tinh chỉnh, MRR là 0,6214, thấp hơn 0,6311 nếu chỉ tìm bằng cosine. Phiên bản Cross-Encoder tinh chỉnh nâng điểm lên 0,6639. Như vậy, chỉ thêm một tầng xử lý chưa bảo đảm kết quả sẽ tốt hơn.')
+sub('Giới hạn của danh sách ứng viên')
+para('Trong 180 câu, MiniLM tinh chỉnh đưa được ít nhất một đoạn có nhãn vào top 40 ở 174 câu. Với sáu câu còn lại, Cross-Encoder không có đoạn đúng trong nhóm cần chấm. Để sửa loại lỗi này, cần cải thiện tầng truy xuất hoặc kiểm tra phạm vi ứng viên rộng hơn.')
+page('9   Đóng góp của vị trí và độ dài')
+para('Nhóm cộng điểm cấu trúc sau bước tính cosine hoặc sau Cross-Encoder. Bốn cấu hình dưới đây cùng dùng MiniLM tinh chỉnh ở epoch 11. Khi có Cross-Encoder, trọng số của mô hình này lấy ở epoch 7.')
+table([['Cấu hình','MRR@100','Recall@10','Đúng hạng 1'],*[[t,*metric(k)] for k,t in [('E7','Chỉ MiniLM'),('E12','MiniLM và cấu trúc'),('E11','Hai tầng tinh chỉnh'),('E13','Hai tầng và cấu trúc')]]],[6,3.45,3.45,3.8],[4],10.7,6)
+small('Nhóm chọn hệ số α trên tập validation. Các mức thử nghiệm cho cosine là 0 / 0,01 / 0,025 / 0,05 / 0,1 và cho logit là 0 / 0,5 / 1 / 2 / 4.')
+sub('Mức tăng khi thêm điểm cấu trúc')
+para('Khi chỉ có MiniLM, điểm cấu trúc nâng MRR thêm 0,0218 và Recall@10 thêm 4,88 điểm phần trăm. Khi đã có hai tầng, MRR tăng thêm 0,0222. Khoảng tin cậy của mức tăng MRR sau hai tầng trải từ −0,0093 đến 0,0540. Chưa đủ căn cứ kết luận lợi ích này sẽ lặp lại trên mẫu khác.')
+sub('Đối chứng khi cả hai bên đều dùng cấu trúc')
+para('Với cùng điểm cấu trúc và hệ số 1,0, hệ hai tầng dùng trọng số gốc đạt MRR 0,6535. Hệ hai tầng tinh chỉnh đạt 0,6861. Chênh lệch 0,0326 có khoảng tin cậy từ −0,0058 đến 0,0716. Mức tăng này kém chắc chắn hơn kết quả so sánh trực tiếp hai Bi-Encoder.')
+sub('Lựa chọn theo mục tiêu tìm kiếm')
+para('Nếu ưu tiên kết quả đầu tiên, hệ đầy đủ đạt MRR validation cao nhất 0,6808 và tìm đúng hạng 1 ở 100/180 câu test. Nếu cần nhiều bằng chứng trong 10 kết quả đầu, MiniLM kết hợp cấu trúc có Recall@10 test cao nhất 78,82%. Hai mục tiêu dẫn đến hai cấu hình khác nhau.')
+small('Nguồn số liệu trong results/v2/selection.json, results/v2/test/comparison.csv và results/v2/paired.json.')
+page('10   Phân tích hai câu hỏi kiểm thử')
+para('Hai câu dưới đây minh họa hai chiều thay đổi khi tinh chỉnh MiniLM. Hạng trong bảng là vị trí của đoạn có nhãn đúng đầu tiên. Các ví dụ được chọn vì thay đổi lớn, không đại diện cho phân bố của toàn bộ tập.')
+sub('Ai đóng vai Ricky trong phim truyền hình')
+para('“Who played Ricky in Secret Life of the American Teenager?”',12,ink,True)
+para('MiniLM gốc đặt đoạn tóm tắt mùa 3 lên đầu. Đoạn này nhắc nhiều lần đến Ricky nhưng không nêu ai đóng vai đó. MiniLM tinh chỉnh ưu tiên tiểu sử Daren Kagasoff, trong đó nêu rõ diễn viên thủ vai Ricky Underwood trong bộ phim.')
+para('Đoạn đúng tăng từ hạng 33 lên hạng 1. Điểm RR của câu tăng từ 1/33, xấp xỉ 0,0303, lên 1. Mô hình truy xuất đã tìm đúng trước khi Cross-Encoder tham gia.')
+sub('Tên gọi của Bắc Kinh')
+para('“What was the city of Beijing previously known as?”',12,ink,True)
+para('MiniLM gốc ưu tiên đoạn mở đầu có cụm “formerly romanized as Peking”. MiniLM tinh chỉnh lại đưa một đoạn mô tả lịch sử và vị trí địa lý lên đầu. Cả hai đoạn đều thuộc bài Beijing nhưng đoạn có từ cần tìm tụt xuống hạng 5.')
+para('Cross-Encoder tinh chỉnh đưa đoạn có nhãn về hạng 1. Đây là trường hợp bộ xếp hạng lại có thể sửa lỗi vì đoạn đúng còn xuất hiện trong 40 ứng viên.')
+table([['Câu hỏi','MiniLM gốc','MiniLM tinh chỉnh','Sau xếp hạng lại'],['Vai Ricky','33','1','1'],['Tên Bắc Kinh','1','5','1']],[4.1,3.2,4.8,4.6],(),10.6,6)
+small('Hai mã truy vấn trong results/v2/examples.json là 802677011826729357 và 595996307760943345. Thứ hạng sau bước xếp lại lấy từ E11_rankings.jsonl. Văn bản dùng để đối chiếu nằm trong data/processed/corpus.jsonl.')
+page('11   Bảng kết quả kiểm thử')
+para('Bảng dưới đây tách bộ truy xuất, bộ xếp hạng lại và điểm cấu trúc. Ký hiệu gốc chỉ trọng số có sẵn trước tinh chỉnh trên Natural Questions. Mỗi hàng dùng cùng 180 câu. Cột Hạng 1 đếm số câu có kết quả đầu tiên mang nhãn đúng.')
+names=[('E1','BM25'),('E2','MiniLM gốc'),('E7','MiniLM tinh chỉnh'),('E8','Hai tầng gốc'),('E9','MiniLM gốc và Cross-Encoder tinh chỉnh'),('E10','MiniLM tinh chỉnh và Cross-Encoder gốc'),('E11','Hai tầng tinh chỉnh'),('E12','MiniLM tinh chỉnh và cấu trúc'),('E13','Hai tầng tinh chỉnh và cấu trúc'),('E14','MiniLM gốc và cấu trúc'),('E15','Hai tầng gốc và cấu trúc')]
+table([['Cấu hình','MRR@100','Recall@10','nDCG@10','Hạng 1']]+[[k+'  '+n,fmt(a[k]['MRR@100']),pct(a[k]['Recall@10']),fmt(a[k]['nDCG@10']),str(round(180*a[k]['Hit@1']))] for k,n in names],[6.3,2.8,2.9,2.7,2],[3,9],9.9,4)
+small('Nguồn số liệu trong results/v2/test/comparison.csv. Tất cả điểm dựa trên thứ hạng thực. Số liệu làm tròn ở bước trình bày. Chọn trọng số theo MRR@100 trên validation.')
+sub('So sánh cùng kiến trúc')
+para('Khi chưa cộng điểm cấu trúc, tinh chỉnh cả hai tầng nâng MRR từ 0,6148 lên 0,6639. Chênh lệch 0,0491 có khoảng tin cậy 95% từ 0,0052 đến 0,0926. Recall@10 tăng 2,60 điểm phần trăm, nhưng khoảng tin cậy của chênh lệch này chứa 0.')
+para('So với MiniLM gốc đứng riêng, hệ thống đầy đủ tăng 0,1844 MRR và 8,05 điểm phần trăm Recall@10. So sánh này bao gồm cả thay đổi kiến trúc và trọng số. Phần tăng đo riêng cho MiniLM là 0,1294 MRR.')
+page('12   Kết luận và tài liệu tham khảo')
+sub('Kết luận')
+para('Kết quả rõ nhất nằm ở tầng truy xuất. Khi giữ nguyên cách tìm kiếm, MiniLM tinh chỉnh tăng MRR@100 tương đối 25,8% và tìm đúng hạng nhất thêm 28 câu trên tổng số 180. Với cùng ứng viên của MiniLM tinh chỉnh, việc tinh chỉnh Cross-Encoder nâng số câu đúng hạng nhất từ 84 lên 94.')
+para('Hệ thống kết hợp cả hai mô hình với điểm cấu trúc đạt 100 câu đúng hạng nhất. Khi cần bao phủ nhiều đoạn đúng trong top 10, cấu hình MiniLM và điểm cấu trúc đạt Recall@10 cao nhất trong thí nghiệm.')
+sub('Giới hạn của kết quả')
+para('Thí nghiệm dùng một seed và mẫu kiểm thử nội bộ. Nhãn đáp án dài không bao quát mọi cách trả lời. Khoảng bootstrap phản ánh biến thiên theo bài Wikipedia, chưa phản ánh biến thiên giữa các lần khởi tạo mô hình hoặc hiệu chỉnh cho nhiều phép so sánh. Việc xác nhận trên tài liệu mới và nhiều seed sẽ giúp kiểm tra khả năng tổng quát hóa.')
+sub('Phân công đề xuất')
+table([['Thành viên','Phạm vi phụ trách'],['Tiến','Chuẩn bị dữ liệu, tách tập và kiểm tra nhãn.'],['Long','BM25, biểu diễn vector và lập chỉ mục FAISS.'],['Đăng','Huấn luyện Bi-Encoder và chọn trọng số MiniLM.'],['Kì Anh','Khai thác mẫu âm khó và huấn luyện Cross-Encoder.'],['Toàn','Tích hợp điểm cấu trúc, đánh giá, phân tích lỗi và demo.']],[3.8,12.9],(),10.6,4)
+sub('Tài liệu tham khảo')
+small('Lê Thanh Hương. Bài giảng IT5411, Đại học Bách khoa Hà Nội. Đánh giá kết quả tìm kiếm thông tin, trang 45 và 54–56. Học xếp hạng, trang 9. Semantic Search, trang 26–30 và 38–40. Rerank_New, trang 5–9.')
+small('Kwiatkowski và cộng sự (2019). Natural Questions: A Benchmark for Question Answering Research. TACL. Karpukhin và cộng sự (2020). Dense Passage Retrieval for Open-Domain Question Answering. EMNLP. Nogueira và Cho (2019). Passage Re-ranking with BERT. arXiv:1901.04085.')
+small('Dữ liệu rongzhangibm/NaturalQuestionsV2. Trọng số sentence-transformers/all-MiniLM-L6-v2 và cross-encoder/ms-marco-MiniLM-L6-v2. Dự án có AI hỗ trợ lập trình và tổng hợp báo cáo.')
+doc.save(R/'reports/IT5411_NaturalQuestions_20epoch.docx')
+

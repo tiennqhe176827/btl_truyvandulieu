@@ -1,0 +1,11 @@
+{
+  "questions": 650,
+  "train_passages": 70281,
+  "with_same": 644,
+  "same_pairs": 3700,
+  "other_pairs": 3900,
+  "corpus": "e81e8f22fdd89e8ff301572204186461ea3e2f2a455d3a25fcf11f1b57875b91",
+  "weights": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+  "train": "88c04b16f1034f5e8f37d474efc5ac255b4d5efbda2ba8fc7edb6fdd15d343d3",
+  "pools": "16fcf3838f80301fbfc05013009da2c53bf9ebdc245cee266f0f0039393b535d"
+}

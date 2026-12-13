@@ -20,13 +20,15 @@ def model_location(model):
 
 class Encoder(torch.nn.Module):
     """Official MiniLM mean-pooling + L2-normalization with shared weights."""
-    def __init__(self, model=DEFAULT_MODEL, max_length=192, device=None):
+    def __init__(self, model=DEFAULT_MODEL, max_length=192, device=None, attention='eager'):
         super().__init__(); location=model_location(model)
         self.tokenizer=AutoTokenizer.from_pretrained(location)
-        self.backbone=AutoModel.from_pretrained(location,attn_implementation='eager')
+        self.backbone=AutoModel.from_pretrained(location,attn_implementation=attention)
         self.max_length=max_length; self.device_name=device or preferred_device(); self.to(self.device_name)
     def forward(self,texts):
         t=self.tokenizer(texts,padding=True,truncation=True,max_length=self.max_length,return_tensors='pt').to(self.device_name)
+        return self.embed_tokens(t)
+    def embed_tokens(self,t):
         h=self.backbone(**t).last_hidden_state
         mask=t['attention_mask'].unsqueeze(-1).to(h.dtype)
         return F.normalize((h*mask).sum(1)/mask.sum(1).clamp_min(1),p=2,dim=1)
@@ -61,14 +63,16 @@ class Dense:
         weights=Path(model_location(model))/'model.safetensors'
         fingerprint['weights_sha256']=file_hash(weights) if weights.exists() else None
         meta=self.cache_dir/'manifest.json' if self.cache_dir else None
-        if meta and meta.exists() and json.loads(meta.read_text(encoding='utf-8'))==fingerprint:
+        if meta and meta.exists() and (self.cache_dir/'index.faiss').exists() and json.loads(meta.read_text(encoding='utf-8'))==fingerprint:
             self.index=faiss.deserialize_index(np.frombuffer((self.cache_dir/'index.faiss').read_bytes(),dtype='uint8').copy())
         else:
-            texts=[p['title']+' [SEP] '+p['text'] for p in corpus]
-            embeddings=self.encoder.encode(texts)
+            # Group similar lengths for less padding, then restore the original FAISS ID mapping.
+            order=sorted(range(len(corpus)),key=lambda i: corpus[i].get('length_tokens',0))
+            texts=[corpus[i]['title']+' [SEP] '+corpus[i]['text'] for i in order]
+            embeddings=self.encoder.encode(texts)[np.argsort(order)]
             self.index.add(embeddings)
             if self.cache_dir:
-                self.cache_dir.mkdir(parents=True,exist_ok=True); np.save(self.cache_dir/'embeddings.npy',embeddings)
+                self.cache_dir.mkdir(parents=True,exist_ok=True)
                 (self.cache_dir/'index.faiss').write_bytes(faiss.serialize_index(self.index).tobytes()); dump_json(meta,fingerprint)
     def search(self,query,k=100):
         emb=self.encoder.encode([query]); scores,idx=self.index.search(emb,min(k,len(self.corpus)))

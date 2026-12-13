@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "leakage": {
+    "document_overlap": 0,
+    "exact_text_overlap": 0,
+    "normalized_query_overlap": 0,
+    "passed": true
+  },
+  "train": 650,
+  "validation": 165,
+  "test": 180,
+  "methods": 11,
+  "passages": 93984,
+  "recommended": "E13",
+  "val_top1_article": 148,
+  "val_top1_positive": 66,
+  "hashes": {
+    "validation": "8bd0c8159fb55f5a8628e3f4c317213ce517bad8ba8ff6c2fc5f6a200f1ac4ca",
+    "test": "71854a309f2dec91dea6bf8cace3f70e25e0fbcd05d65c5e8b983f80ecd7492f"
+  }
+}

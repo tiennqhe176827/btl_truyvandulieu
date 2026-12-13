@@ -1,9 +1,0 @@
-{
-  "status": "passed",
-  "crc_all_entries": true,
-  "unique_entries": 218,
-  "archive_sha256": "097db3105b955080350308282792ffa7258d322d9bacb639675b12b5e559262b",
-  "archive_size_bytes": 647873508,
-  "artifact_hashes_match": true,
-  "note": "Packaging completed and manifest was written; Windows cp1252 only prevented printing the Unicode path. Run with PYTHONUTF8=1 as documented."
-}

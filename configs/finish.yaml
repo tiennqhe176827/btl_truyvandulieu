@@ -1,0 +1,3 @@
+total_epochs: 20
+dense_lr: 0.000003
+cross_lr: 0.000002
