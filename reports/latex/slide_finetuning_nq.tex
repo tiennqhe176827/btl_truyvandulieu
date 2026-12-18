@@ -432,20 +432,20 @@ Hai truy vấn minh họa cách đọc rank; chúng không đại diện cho ph�
 \end{frame}
 
 \begin{frame}{Phân công trình bày cho 5 thành viên}
-\small
-\begin{tabularx}{0.96\linewidth}{@{}c Y@{}}
+\footnotesize
+\renewcommand{\arraystretch}{0.85}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{0.96\linewidth}{@{}p{3.2cm}Y@{}}
 \toprule
-\textbf{Người} & \textbf{Phần phụ trách, nội dung và số slide nội dung} \\
+\textbf{Thành viên} & \textbf{Phần phụ trách, nội dung và số slide nội dung} \\
 \midrule
-TV 1 & \textbf{Bài toán và dữ liệu} — Natural Questions, split và giới hạn nhãn (slide 1--2). \\
-TV 2 & \textbf{Dense retriever} — Bi-Encoder, hard negative, loss và E2 $\rightarrow$ E7 (slide 3--4, 9). \\
-TV 3 & \textbf{Cross-Encoder} — top 40, listwise loss và so sánh E10 $\rightarrow$ E11 (slide 5, 10). \\
-TV 4 & \textbf{Huấn luyện và đánh giá} — 20 epoch, chọn checkpoint, chỉ số và bootstrap (slide 6--8, 12). \\
-TV 5 & \textbf{Kết quả và kết luận} — E13, ví dụ xếp hạng, giới hạn và hỏi đáp (slide 11, 13--16). \\
+\shortstack[l]{\textbf{Bùi Kỳ Anh}\\20250793E} & \textbf{Bài toán và dữ liệu} — Natural Questions, split, nhãn (slide 1--2). \\
+\shortstack[l]{\textbf{Vũ Hải Đăng}\\20250747E} & \textbf{Dense retriever} — Bi-Encoder, hard negative, loss; E2 $\rightarrow$ E7 (slide 3--4, 9). \\
+\shortstack[l]{\textbf{Nguyễn Sơn Long}\\20260265E} & \textbf{Cross-Encoder} — top 40, listwise loss; E10 $\rightarrow$ E11 (slide 5, 10). \\
+\shortstack[l]{\textbf{Nguyễn Quốc Tiến}\\20251242E} & \textbf{Huấn luyện và đánh giá} — 20 epoch, checkpoint, chỉ số, bootstrap (slide 6--8, 12). \\
+\shortstack[l]{\textbf{Nguyễn Cảnh Toàn}\\20260267E} & \textbf{Kết quả và kết luận} — E13, ví dụ, giới hạn và hỏi đáp (slide 11, 13--16). \\
 \bottomrule
 \end{tabularx}
-\vspace{0.2cm}
-\small Thay TV 1--5 bằng họ tên và mã sinh viên trước khi nộp.
 \end{frame}
 
 \begin{frame}{Kết luận: fine-tuning tạo cải thiện đo được}

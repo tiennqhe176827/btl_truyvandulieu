@@ -15,5 +15,3 @@ tectonic slide_finetuning_nq.tex
 ```
 
 Các tài nguyên logo và nền HUST đã được đặt trong `assets/`. Theme `beamerthemeHUST.sty` được lấy từ [HUST_slide_template](https://github.com/tuannq-hust/HUST_slide_template); giữ lại thông tin bản quyền và giấy phép LPPL trong file theme khi phân phối.
-
-Slide phân công hiện dùng nhãn TV1–TV5 vì chưa có danh sách họ tên và mã sinh viên; thay nhãn theo nhóm trước khi nộp.
