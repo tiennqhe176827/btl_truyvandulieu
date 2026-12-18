@@ -1,0 +1,295 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Tinos}}}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[left=2.25cm,right=2.05cm,top=1.8cm,bottom=1.8cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\hypersetup{pdftitle={Fine-tuning mô hình truy xuất Natural Questions},pdfsubject={IT5411 -- Truy vấn dữ liệu},pdfauthor={Nhóm thực hiện học phần}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\headheight}{16pt}
+\AtBeginDocument{\fontsize{11.5}{14}\selectfont}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small IT5411 -- TRUY VẤN DỮ LIỆU}
+\fancyhead[R]{\small Natural Questions}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\contentsname}{MỤC LỤC}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\newcommand{\E}[1]{\textbf{E#1}}
+\newcommand{\metric}[1]{\texttt{#1}}
+\newcommand{\reportpage}{\newpage}
+
+\begin{document}
+
+% Trang bìa theo mẫu báo cáo LaTeX được cung cấp trong học phần.
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.6pt] ([xshift=2.0cm,yshift=-2.0cm]current page.north west) rectangle ([xshift=-1.8cm,yshift=2.0cm]current page.south east);
+  \draw[line width=0.5pt] ([xshift=2.15cm,yshift=-2.15cm]current page.north west) rectangle ([xshift=-1.95cm,yshift=2.15cm]current page.south east);
+\end{tikzpicture}
+\centering
+\vspace*{0.45cm}
+{\large ĐẠI HỌC BÁCH KHOA HÀ NỘI\par}
+{\large\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG\par}
+\vspace{0.75cm}
+\includegraphics[width=6.7cm]{assets/logo/soict_vi_h.pdf}\par
+\vspace{1.0cm}
+{\LARGE\bfseries BÁO CÁO HỌC PHẦN\par}
+\vspace{0.25cm}
+{\large IT5411 -- TRUY VẤN DỮ LIỆU\par}
+\vspace{1.0cm}
+{\LARGE\bfseries FINE-TUNING MÔ HÌNH TRUY XUẤT\par}
+\vspace{0.15cm}
+{\Large\bfseries Đoạn văn cho Natural Questions\par}
+\vspace{0.4cm}
+{\large Kiến trúc hai tầng: dense retriever và Cross-Encoder reranker\par}
+\vspace{1.1cm}
+{\large
+\begin{tabular}{@{}l@{\hspace{0.5cm}}l@{}}
+Nhóm thực hiện: & 05 thành viên \\
+Giảng viên: & \rule{8cm}{0.4pt} \\
+\end{tabular}\par}
+\vfill
+{\large Hà Nội\par}
+\vspace*{0.8cm}
+\end{titlepage}
+
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+
+\begin{center}\textbf{DANH MỤC TỪ VIẾT TẮT}\end{center}
+{\small
+\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{5.0cm}|Y|}
+\hline
+\rowcolor{black!8} \textbf{Viết tắt} & \textbf{Thuật ngữ} & \textbf{Ý nghĩa} \\ \hline
+NQ & Natural Questions & Bộ dữ liệu hỏi đáp dựa trên Wikipedia \\ \hline
+Bi-Encoder & Dual encoder & Mã hóa câu hỏi và đoạn văn riêng để tìm kiếm vector \\ \hline
+CE & Cross-Encoder & Mã hóa chung câu hỏi và đoạn văn để xếp hạng lại \\ \hline
+MRR@100 & Mean Reciprocal Rank & Trung bình nghịch đảo hạng trong top 100 \\ \hline
+Recall@10 & Recall at 10 & Tỷ lệ đoạn được gán nhãn xuất hiện trong top 10 \\ \hline
+Hit@1 & Hit at 1 & Tỷ lệ câu có ít nhất một đoạn đúng ở hạng đầu \\ \hline
+FP16 & Half precision & Số thực 16 bit dùng trong huấn luyện tăng tốc \\ \hline
+\end{tabularx}}
+
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+Báo cáo đánh giá lần huấn luyện 20 epoch cho bài toán truy xuất đoạn văn trên Natural Questions. Hệ thống dùng \textit{all-MiniLM-L6-v2} làm dense retriever, sau đó dùng \textit{ms-marco-MiniLM-L6-v2} làm Cross-Encoder để xếp lại các ứng viên đứng đầu. Retriever được huấn luyện với đoạn âm khó cùng bài và khác bài; Cross-Encoder học phân biệt một đoạn dương với ba đoạn âm. Checkpoint được chọn độc lập theo MRR@100 trên validation. Trên 180 câu kiểm thử nội bộ, retriever tinh chỉnh tăng MRR@100 từ 0,5017 lên 0,6311 và Recall@10 từ 69,30\% lên 73,94\%. Cấu hình cuối được chọn trên validation đạt MRR@100 0,6861, Recall@10 77,35\% và Hit@1 100/180. So sánh cuối phản ánh cả retriever, reranker và hiệu chỉnh đặc trưng; phần phân tích tách riêng các cặp có thiết kế đối chứng để tránh quy toàn bộ mức tăng cho một tầng.
+
+\section{Mục tiêu và câu hỏi nghiên cứu}
+Bài toán là tìm trong corpus Wikipedia các đoạn có thể trả lời một câu hỏi Natural Questions. Đầu vào là câu hỏi; đầu ra là danh sách đoạn được xếp theo mức liên quan. Thực nghiệm tập trung vào ba câu hỏi:
+\begin{itemize}
+  \item Fine-tuning dense retriever làm thay đổi chất lượng truy xuất trực tiếp thế nào khi giữ nguyên corpus và phép tính độ tương đồng?
+  \item Cross-Encoder được huấn luyện trên các nhóm đoạn có cải thiện phần xếp hạng lại không?
+  \item Pipeline gồm hai tầng thay đổi ra sao so với MiniLM pretrained trên cùng tập kiểm thử?
+\end{itemize}
+
+\section{Dữ liệu và thiết lập thực nghiệm}
+\subsection{Corpus và các tập câu hỏi}
+Corpus gồm 93.984 đoạn văn. Câu hỏi được chia theo tài liệu để tránh các câu hỏi về cùng một bài Wikipedia rơi vào nhiều split. Các đoạn dùng cho khai thác hard negative thuộc riêng phần train; validation dùng chọn checkpoint và hệ số; test nội bộ dùng báo cáo kết quả cuối cùng.
+\begin{center}
+\small
+\begin{tabularx}{0.82\linewidth}{@{}l R r@{}}
+\toprule
+\textbf{Phần dữ liệu} & \textbf{Số câu hỏi} & \textbf{Cách dùng} \\
+\midrule
+Train & 650 & Huấn luyện hai mô hình \\
+Validation & 165 & Chọn checkpoint, hệ số xếp hạng \\
+Test nội bộ & 180 & So sánh chỉ số cuối \\
+Corpus & 93.984 đoạn & Tập ứng viên truy xuất \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Natural Questions có thể gán nhãn một hoặc nhiều câu trả lời ở cấp trang và đoạn; các nhãn không bao quát tất cả đoạn có thể chứa thông tin trả lời \cite{nq}. Vì vậy, phép đo dựa trên qrels đánh giá mức phù hợp với các đoạn đã gán nhãn, không khẳng định mọi đoạn đúng đã được đánh dấu.
+
+\subsection{Chuẩn hóa và chống rò rỉ}
+Chỉ dùng câu hỏi và đoạn thuộc train để huấn luyện và khai thác negative. Quá trình kiểm tra mã băm xác nhận pool, câu hỏi train, corpus và checkpoint nguồn khớp với manifest tạo pool. Khi đánh giá, truy vấn dense quét cùng corpus 93.984 đoạn. Các kết quả test được tính bằng FP32; FP16 chỉ dùng trong quá trình huấn luyện và validation. Tập test nội bộ được dùng để so sánh nhiều cấu hình trong dự án, nên cần xem đây là đánh giá nội bộ, không phải kiểm định độc lập trên benchmark mới.
+
+\section{Kiến trúc hệ thống}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.48cm,
+  box/.style={draw=blue!55!black,fill=blue!4,rounded corners=2pt,align=center,minimum height=1.05cm,text width=3.1cm,font=\small},
+  arr/.style={-{Latex[length=2.2mm]},thick,draw=blue!70!black}]
+  \node[box] (q) {Câu hỏi $q$\\650 câu train};
+  \node[box,right=of q] (bi) {Bi-Encoder MiniLM\\vector 384 chiều};
+  \node[box,right=of bi] (ret) {Cosine trên\\93.984 đoạn};
+  \node[box,right=of ret] (top) {Top 100\\ứng viên};
+  \node[box,below=1.0cm of top] (ce) {Cross-Encoder\\xếp lại top 40};
+  \node[box,left=of ce] (feat) {Hiệu chỉnh tuyến tính\\vị trí và độ dài};
+  \node[box,left=of feat] (out) {Danh sách đoạn\\xếp hạng cuối};
+  \draw[arr] (q)--(bi); \draw[arr] (bi)--(ret); \draw[arr] (ret)--(top);
+  \draw[arr] (top)--(ce); \draw[arr] (ce)--(feat); \draw[arr] (feat)--(out);
+\end{tikzpicture}
+\caption{Pipeline dùng cho cấu hình E13. Vector đoạn có thể được tính trước; các tầng sau chỉ xử lý danh sách ứng viên.}
+\end{figure}
+
+\subsection{Tầng 1: dense retriever}
+Retriever bắt đầu từ \textit{all-MiniLM-L6-v2}. Hai nhánh dùng chung trọng số: một nhánh mã hóa câu hỏi, nhánh kia mã hóa tiêu đề cùng nội dung đoạn. Mean pooling tạo vector 384 chiều; vector được chuẩn hóa L2. Điểm truy xuất là tích vô hướng của hai vector đã chuẩn hóa, tương đương cosine similarity. Thiết kế hai encoder dùng chung cho phép tính trước vector corpus và tìm kiếm theo truy vấn \cite{sbert,dpr,minilm}.
+\begin{equation}
+  s(q,p)=\frac{f_{\theta}(q)^{\top}g_{\theta}(p)}{\lVert f_{\theta}(q)\rVert_2\lVert g_{\theta}(p)\rVert_2}.
+\end{equation}
+Trong thực nghiệm, E2 là checkpoint pretrained; E7 là cùng kiến trúc sau fine-tuning đa ứng viên. Đối chứng E2 $\rightarrow$ E7 giữ nguyên corpus, số chiều vector và phép đo cosine.
+
+\subsection{Hard negative và hàm mất mát của retriever}
+Từ 70.281 đoạn thuộc train, mô hình pretrained tìm các đoạn âm khó. Bộ lọc loại đoạn trùng, đoạn giao với vùng dương, đoạn cùng ứng viên long answer và đoạn chứa cụm đáp án ngắn. Pool thu được có 3.700 cặp âm cùng tài liệu và 3.900 cặp âm khác tài liệu. Negative cùng tài liệu hữu ích vì buộc mô hình phân biệt các đoạn gần chủ đề nhưng không phải đoạn được gán nhãn.
+
+Mỗi batch có 12 câu hỏi. Với mỗi câu, lấy một đoạn dương, một đoạn âm cùng tài liệu và một đoạn âm khác tài liệu. Tối đa 36 đoạn cạnh tranh trong batch. Các đoạn cùng tài liệu của câu khác và bản sao đoạn dương bị che khỏi softmax. Hàm mất mát contrastive dạng cross entropy là:
+\begin{equation}
+  \mathcal{L}_{\mathrm{dense}}=-\frac{1}{B}\sum_{i=1}^{B}
+  \log\frac{\exp(s(q_i,p_i^+)/\tau)}{\sum_{j\in\mathcal{C}_i}\exp(s(q_i,p_j)/\tau)},
+  \qquad B=12,\quad \tau=0{,}04.
+\end{equation}
+$\mathcal{C}_i$ là tập ứng viên còn hợp lệ sau khi áp dụng mask. Ý tưởng học tương phản và negative sampling phù hợp với các hệ dense retrieval và sentence embedding \cite{contrastive,dpr}. Bộ lọc có thể bỏ sót đoạn liên quan; đây là giới hạn của nhãn và quy tắc khai thác.
+
+\subsection{Tầng 2: Cross-Encoder}
+Cross-Encoder bắt đầu từ \textit{ms-marco-MiniLM-L6-v2}. Khác với retriever, mô hình đọc cặp câu hỏi--đoạn cùng lúc, nhờ vậy self-attention có thể tương tác giữa hai chuỗi. Đổi lại, mỗi cặp phải được chấm riêng. Mô hình chỉ xếp lại 40 ứng viên đầu nên chi phí tính toán thấp hơn so với chấm toàn corpus \cite{crossencoder,msmarco}.
+
+Mỗi nhóm train có một đoạn dương và ba đoạn âm. Với nhóm $i$, bốn logit được đưa vào cross entropy với nhãn vị trí dương là 0 và chia nhiệt độ bằng 2:
+\begin{equation}
+  \mathcal{L}_{\mathrm{cross}}=\frac{1}{B_c}\sum_i
+  \operatorname{CE}\!\left(\frac{[z_{i,+},z_{i,1},z_{i,2},z_{i,3}]}{2},\ [0]\right),
+  \qquad B_c=6.
+\end{equation}
+E10 dùng Cross-Encoder pretrained để xếp lại danh sách của E7; E11 thay trọng số đó bằng checkpoint fine-tuned. Nhờ vậy, E10 $\rightarrow$ E11 so sánh riêng tác động của việc huấn luyện tầng xếp hạng trong cùng pipeline.
+
+\subsection{Hiệu chỉnh vị trí và độ dài đoạn}
+E13 cộng một điểm tuyến tính dựa trên vị trí và độ dài đoạn vào điểm sau xếp hạng. Các đặc trưng gồm log vị trí bắt đầu, các ngưỡng đầu bài, khoảng cách tới đoạn nguồn, độ dài token và vị trí kết thúc. Hệ số được chọn trên validation; E13 dùng hệ số 1,0. Bộ hiệu chỉnh không làm tăng candidate recall vì chỉ đổi thứ tự các ứng viên đã có.
+
+\section{Quy trình huấn luyện và chọn checkpoint}
+Hai mô hình được huấn luyện 20 epoch cộng dồn trên NVIDIA GeForce RTX 3050 Ti Laptop GPU, seed 5411. Dùng AdamW, warm-up 10\%, weight decay 0,01 và mixed precision FP16. Mỗi giai đoạn khởi tạo optimizer mới, nạp checkpoint tốt nhất gần nhất và giảm learning rate. Trong mỗi epoch, validation MRR@100 quyết định checkpoint tốt nhất; test không tham gia chọn mô hình.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\centering\arraybackslash}p{1.9cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.8cm}|Y|}
+\hline
+\rowcolor{black!8}\textbf{Mô hình} & \textbf{Batch} & \textbf{Epoch chọn} & \textbf{Cập nhật} & \textbf{MRR val} & \textbf{Thời gian GPU} \\ \hline
+Dense MiniLM & 12 câu & 11/20 & 1.100 & 0,5743 & 20,7 phút \\ \hline
+Cross-Encoder & 6 nhóm & 7/20 & 2.180 & 0,6515 & 8,1 phút \\ \hline
+\end{tabularx}
+\end{center}
+\begin{center}
+\small
+\begin{tabularx}{0.92\linewidth}{@{}l c c c Y@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Epoch đầu} & \textbf{Dense LR} & \textbf{Cross LR} & \textbf{Quy tắc} \\
+\midrule
+Khởi tạo & 1 & $1{,}5\cdot10^{-5}$ & $8\cdot10^{-6}$ & Validation patience 2 \\
+Tiếp tục & 5 & $5\cdot10^{-6}$ & $3\cdot10^{-6}$ & Tối đa 8 epoch; dừng nếu 3 epoch không cải thiện \\
+Hoàn tất & 13 & $3\cdot10^{-6}$ & $2\cdot10^{-6}$ & Đạt tổng 20 epoch \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Retriever đạt MRR validation cao nhất 0,5743 tại epoch 11; Cross-Encoder đạt 0,6515 tại epoch 7. Huấn luyện tiếp tới epoch 20 giúp ghi nhận đầy đủ quá trình nhưng không bắt buộc dùng checkpoint cuối. Do đó trọng số đánh giá được lấy từ epoch tốt nhất theo validation, không phải mặc định lấy epoch 20.
+
+\section{Chỉ số đánh giá}
+Với mỗi câu hỏi, $r$ là hạng của đoạn dương đầu tiên trong danh sách; nếu không có trong top 100 thì reciprocal rank bằng 0. MRR@100 là trung bình $1/r$ trên các câu hỏi. Recall@10 đo tỷ lệ đoạn dương có mặt trong 10 kết quả đầu, còn Hit@1 chỉ cần có ít nhất một đoạn dương ở vị trí đầu. Các chỉ số đo những khía cạnh khác nhau: một hệ có thể tăng số đoạn liên quan trong top 10 nhưng không đưa chúng lên hạng 1.
+\begin{equation}
+ \operatorname{MRR@100}=\frac{1}{N}\sum_{i=1}^{N}\frac{\mathbb{1}[r_i\le100]}{r_i},\qquad
+ \operatorname{Recall@10}=\frac{1}{N}\sum_{i=1}^{N}\frac{|P_i\cap T_i|}{|T_i|}.
+\end{equation}
+Trong đó $P_i$ là tập đoạn dương theo qrels của câu $i$, còn $T_i$ là top 10 dự đoán. Hit@1 là tỷ lệ câu có $P_i$ giao với kết quả hạng 1.
+
+\section{Kết quả trên tập test nội bộ}
+\subsection{So sánh các cấu hình}
+E13 được chọn theo MRR@100 validation trong các cấu hình được đánh giá. Các chỉ số dưới đây sau cột validation đều đo trên cùng 180 câu test và cùng 93.984 đoạn.
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\centering\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\hline
+\rowcolor{black!8}\textbf{Mã} & \textbf{Cấu hình} & \textbf{MRR val} & \textbf{MRR test} & \shortstack{\textbf{Recall@}\\\textbf{10}} & \textbf{Hit@1} \\ \hline
+E2 & MiniLM pretrained & 0,5245 & 0,5017 & 69,30\% & 60/180 \\ \hline
+E7 & Dense MiniLM fine-tuned & 0,5743 & 0,6311 & 73,94\% & 88/180 \\ \hline
+E10 & E7 + Cross-Encoder pretrained & 0,6104 & 0,6214 & 74,30\% & 84/180 \\ \hline
+E11 & E7 + Cross-Encoder fine-tuned & 0,6397 & 0,6639 & 75,33\% & 94/180 \\ \hline
+\rowcolor{green!10} E13 & E11 + đặc trưng vị trí, độ dài & 0,6808 & \textbf{0,6861} & \textbf{77,35\%} & \textbf{100/180} \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{Tách riêng tác động fine-tuning}
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{1.8cm}|Y|}
+\hline
+\rowcolor{black!8}\textbf{So sánh} & \textbf{Giữ cố định} & \textbf{$\Delta$ MRR@100} & \shortstack{\textbf{$\Delta$ Recall@}\\\textbf{10}} & \textbf{$\Delta$ Hit@1} \\ \hline
+E2 $\rightarrow$ E7 & Retriever, corpus và cosine; đổi trọng số retriever & +0,1294 & +4,64 điểm \% & +15,56 điểm \% \\ \hline
+E10 $\rightarrow$ E11 & Retriever E7 và danh sách ứng viên; đổi trọng số Cross-Encoder & +0,0425 & +1,04 điểm \% & +5,56 điểm \% \\ \hline
+E2 $\rightarrow$ E13 & So sánh baseline với toàn bộ pipeline đã chọn & +0,1844 & +8,05 điểm \% & +22,22 điểm \% \\ \hline
+\end{tabularx}
+\end{center}
+Cặp E2 $\rightarrow$ E7 cho thấy tác động trực tiếp của fine-tuning retriever: MRR tăng từ 0,5017 lên 0,6311; Hit@1 tăng từ 60 lên 88 câu. Cặp E10 $\rightarrow$ E11 cho thấy khi giữ retriever E7, fine-tuning Cross-Encoder làm MRR tăng 0,0425. Cặp E2 $\rightarrow$ E13 đo mức thay đổi của toàn hệ thống gồm dense retriever, Cross-Encoder và hiệu chỉnh đặc trưng; không thể quy toàn bộ 0,1844 MRR cho riêng một mô hình.
+
+\subsection{Bootstrap theo tài liệu}
+Khoảng tin cậy 95\% được ước lượng bằng bootstrap theo cụm tài liệu, lấy mẫu 10.000 lần với seed 5411. Câu hỏi thuộc cùng một tài liệu được lấy cùng nhau. Đơn vị của hai chỉ số đầu là chênh lệch MRR tuyệt đối và điểm phần trăm.
+\begin{center}
+\small
+\begin{tabularx}{0.9\linewidth}{@{}l Y Y Y@{}}
+\toprule
+\textbf{Cặp} & $\Delta$ MRR@100 (CI 95\%) & $\Delta$ Recall@10 (CI 95\%) & $\Delta$ Hit@1 (CI 95\%) \\
+\midrule
+E2 $\rightarrow$ E7 & $+0{,}1294\ [0{,}0801;\ 0{,}1789]$ & $+4{,}64\ [0{,}88;\ 8{,}38]$ đpt & $+15{,}56\ [8{,}33;\ 22{,}78]$ đpt \\
+E10 $\rightarrow$ E11 & $+0{,}0425\ [0{,}0001;\ 0{,}0840]$ & $+1{,}04\ [-2{,}27;\ 4{,}07]$ đpt & $+5{,}56\ [-1{,}11;\ 12{,}29]$ đpt \\
+E2 $\rightarrow$ E13 & $+0{,}1844\ [0{,}1290;\ 0{,}2410]$ & $+8{,}05\ [3{,}42;\ 12{,}74]$ đpt & $+22{,}22\ [13{,}97;\ 30{,}56]$ đpt \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Khoảng của E2 $\rightarrow$ E7 và E2 $\rightarrow$ E13 nằm trên 0 ở cả ba chỉ số được nêu. Với E10 $\rightarrow$ E11, khoảng của Recall@10 và Hit@1 chứa 0; dữ liệu này chưa cho bằng chứng ổn định rằng hai chỉ số đó tăng trong phép so sánh riêng tầng. Khoảng của MRR nằm sát 0 ở cận dưới. Các khoảng chưa hiệu chỉnh cho nhiều phép so sánh và chỉ phản ánh biến thiên của mẫu test nội bộ.
+
+\subsection{Ví dụ xếp hạng}
+Với câu hỏi ``who played Ricky in Secret Life of the American Teenager'', E2 xếp đoạn được gán nhãn ở hạng 33, còn E7 xếp đoạn giới thiệu diễn viên Daren Kagasoff ở hạng 1. Đây là trường hợp phù hợp với mục tiêu của hard negative: phân biệt đoạn kể về cùng chương trình với đoạn trả lời trực tiếp.
+
+Với câu hỏi ``what was the city of Beijing previously known as'', E2 xếp một đoạn phù hợp ở hạng 1, còn E7 xếp đoạn được gán nhãn đầu tiên ở hạng 5. Fine-tuning không cải thiện mọi truy vấn. Hai ví dụ chỉ minh họa cách đọc kết quả, không đại diện thống kê cho toàn bộ 180 câu.
+
+\section{Thảo luận và giới hạn}
+Kết quả cho thấy lợi ích rõ nhất đến từ việc học biểu diễn truy xuất: E7 tăng MRR@100 thêm 0,1294 so với E2 trên cùng thiết lập. Cross-Encoder tiếp tục cải thiện MRR khi thay checkpoint pretrained bằng checkpoint fine-tuned, nhưng khoảng bootstrap của Recall@10 và Hit@1 còn chứa 0. Hiệu chỉnh vị trí và độ dài tăng MRR của E11 từ 0,6639 lên 0,6861 ở test; khoảng MRR của riêng bước E11 $\rightarrow$ E13 chứa 0, nên mức tăng riêng tầng này chưa chắc ổn định.
+
+Các giới hạn chính gồm: tập train chỉ có 650 câu; nhãn Natural Questions không liệt kê mọi đoạn có thể trả lời; test nội bộ đã được dùng để so sánh nhiều cấu hình; chỉ có một seed huấn luyện; và phép đo không đánh giá khả năng trả lời sinh ngôn ngữ tự nhiên. Kết quả hiện tại hỗ trợ kết luận rằng mô hình đã học cải thiện xếp hạng trên split này, nhưng cần tập kiểm thử độc lập mới và nhiều seed trước khi khái quát sang dữ liệu khác.
+
+\section{Kết luận}
+Thực nghiệm đã fine-tune hai thành phần có vai trò khác nhau. MiniLM mã hóa trước corpus để lấy ứng viên hiệu quả; Cross-Encoder đọc cặp query--passage để xếp lại top 40. Với đối chứng E2 $\rightarrow$ E7, Recall@10 tăng 4,64 điểm phần trăm và MRR@100 tăng 0,1294. Pipeline E13 được chọn theo validation đạt MRR@100 0,6861 và đưa đoạn đúng lên hạng 1 ở 100/180 câu test. Báo cáo phân biệt mức tăng retriever, reranker và toàn pipeline; các kết luận chỉ áp dụng cho tập kiểm thử nội bộ hiện có.
+
+\section*{Phân công công việc}
+\addcontentsline{toc}{section}{Phân công công việc}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}p{4.0cm}|Y|}
+\hline
+\rowcolor{black!8}\textbf{Thành viên} & \textbf{Phần việc} & \textbf{Đầu ra cần bàn giao} \\ \hline
+1 & Dữ liệu Natural Questions, split và kiểm tra nhãn & Mô tả corpus, quy tắc tách dữ liệu, kiểm tra rò rỉ \\ \hline
+2 & Bi-Encoder MiniLM và hard-negative & Sơ đồ kiến trúc, loss, cấu hình và checkpoint retriever \\ \hline
+3 & Cross-Encoder và huấn luyện xếp hạng & Nhóm candidate, listwise loss, checkpoint reranker \\ \hline
+4 & Đánh giá và phân tích thống kê & Bảng chỉ số, so sánh đối chứng, bootstrap và giới hạn \\ \hline
+5 & Tích hợp, tái lập kết quả và trình bày & Pipeline demo, kiểm tra kết quả, biên tập báo cáo và slide \\ \hline
+\end{tabularx}
+\end{center}
+\textit{Trước khi nộp, thay ``Thành viên 1--5'' bằng họ tên và mã sinh viên của nhóm. Phân công mô tả phần chịu trách nhiệm; các thành viên cùng rà soát số liệu và nội dung cuối.}
+
+\section*{Tài liệu tham khảo}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{thebibliography}{10}
+\bibitem{nq} T. Kwiatkowski và cộng sự. ``Natural Questions: A Benchmark for Question Answering Research.'' \textit{Transactions of the Association for Computational Linguistics}, 7, 2019, tr. 452--466.
+\bibitem{sbert} N. Reimers và I. Gurevych. ``Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks.'' EMNLP-IJCNLP, 2019.
+\bibitem{dpr} V. Karpukhin và cộng sự. ``Dense Passage Retrieval for Open-Domain Question Answering.'' EMNLP, 2020.
+\bibitem{contrastive} A. van den Oord, Y. Li và O. Vinyals. ``Representation Learning with Contrastive Predictive Coding.'' arXiv:1807.03748, 2018.
+\bibitem{crossencoder} R. Nogueira và K. Cho. ``Passage Re-ranking with BERT.'' arXiv:1901.04085, 2019.
+\bibitem{minilm} Sentence Transformers. ``all-MiniLM-L6-v2 model card.'' \url{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}.
+\bibitem{msmarco} Sentence Transformers. ``ms-marco-MiniLM-L6-v2 Cross-Encoder model card.'' \url{https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2}.
+\bibitem{nqmirror} rongzhangibm. ``NaturalQuestionsV2 dataset mirror.'' \url{https://huggingface.co/datasets/rongzhangibm/NaturalQuestionsV2}.
+\bibitem{lecture} PGS.TS. Lê Thanh Hương. Tài liệu bài giảng IT5411 do giảng viên cung cấp: truy xuất thông tin, tìm kiếm ngữ nghĩa và xếp hạng lại.
+\end{thebibliography}
+
+\end{document}

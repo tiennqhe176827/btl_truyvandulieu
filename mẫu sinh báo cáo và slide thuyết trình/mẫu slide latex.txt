@@ -1,0 +1,154 @@
+% Slide Báo cáo 2 - IT7110, dùng mẫu beamerthemeHUST. Biên dịch bằng XeLaTeX trong thư mục này.
+\documentclass[t, aspectratio=169]{beamer}
+\usepackage{fontspec}
+\usefonttheme{professionalfonts}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Liberation Sans}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}[Scale=0.9]}{\setmonofont{Courier New}}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,tabularx}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+
+% --- Lề nội dung ---
+\def\slideContentLeftMargin{0.6cm}
+\def\slideContentRightMargin{0.8cm}
+\def\hustHeaderHeight{1cm}
+
+\usepackage[blue, 169]{beamerthemeHUST}
+
+% Vị trí và căn lề trang tiêu đề
+\renewcommand{\titlePageTitleX}{-0.5cm}
+\renewcommand{\titlePageTitleY}{-0.3cm}
+\renewcommand{\hustTitleAlign}{\alignLeft}
+\renewcommand{\hustSubtitleAlign}{\alignLeft}
+\renewcommand{\hustAuthorAlign}{\alignLeft}
+\renewcommand{\hustInstAlign}{\alignLeft}
+
+% Màu theo mẫu HUST
+\definecolor{hustred}{HTML}{ce1628}
+\definecolor{ok}{RGB}{30,110,60}
+\setbeamercolor{structure}{fg=hustprimary}
+\setbeamercolor{block title}{bg=hustprimary,fg=white}
+\setbeamercolor{block body}{bg=hustprimary!7}
+\setbeamertemplate{itemize items}{\color{hustprimary}$\blacktriangleright$}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{bibliography item}[text]
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{Báo cáo 2}
+\subtitle{Lý thuyết gắn với cài đặt\\[2pt] {\normalsize\mdseries MILP, nới lỏng LP, các loại cận, so sánh mô hình}}
+\author{}
+\institute{}
+
+\begin{document}
+
+\husttitlepage
+
+\begin{frame}{Nội dung trình bày}
+\tableofcontents
+\end{frame}
+
+\resetPageCount
+\showPageNumber
+\useStyleHustFull
+\useThinBar
+
+% =================================================================
+\section{MILP và nới lỏng LP}
+
+\begin{frame}{MILP khác LP ở đâu?}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\textbf{LP} [2, Ch. 2]: $\min\{c^{\top}x : Ax\ge b,\ x\ge0\}$\\[2pt]
+\textbf{MILP} [2, Ch. 3]: thêm $x_i\in\mathbb{Z}$ với $i\in\mathcal{I}$
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{1.75cm}p{2.3cm}Y@{}}
+\toprule
+ & \textbf{LP} & \textbf{MILP} \\ \midrule
+Miền biến & liên tục & có biến nguyên hoặc nhị phân \\
+Tập khả thi & đa diện lồi & các điểm nguyên trong đa diện \\
+Thuật toán & simplex, điểm trong & nhánh và cận, giải LP ở mỗi nút \\
+Bộ giải báo & một giá trị tối ưu & nghiệm tốt nhất, cận dưới, gap \\ \bottomrule
+\end{tabularx}}
+\end{column}
+\begin{column}{0.39\textwidth}
+\begin{block}{Ví dụ (Bài 2, Báo cáo 1)}
+$\min 3x+2y$,\ \ $2x+2y\ge3$
+\begin{itemize}
+\item MILP, $x,y\in\{0,1\}$: $(1;1)$, $z^{*}=5$
+\item LP, $0\le x,y\le1$: $(0{,}5;1)$, $z_{\mathrm{LP}}=3{,}5$
+\end{itemize}
+Kết quả của HiGHS trùng với lời giải tay.
+\end{block}
+\small Không thể làm tròn nghiệm LP $(0{,}5;1)$ để có nghiệm MILP, vì còn phải bảo đảm khả thi và chứng minh tối ưu.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Tạo nới lỏng LP trong chương trình}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+Chỉ đổi miền của biến nguyên và nhị phân:
+\begin{itemize}
+\item $\{0,1\}\to[0,1]$;\ \ $\mathbb{Z}_{+}\to\mathbb{R}_{+}$
+\end{itemize}
+Giữ nguyên mục tiêu, các ràng buộc, dữ liệu và các biến vốn liên tục.\\[3pt]
+Giữ các cận của biến: $[0,1]$, $0\le u_i\le n-2$, $q_i\le u_i\le Q$.\\[3pt]
+Không thêm lát cắt, không cố định biến, không dùng nghiệm tham chiếu.
+\end{column}
+\begin{column}{0.54\textwidth}
+\small Dòng 41 của \code{phan\_cong.py} là dòng duy nhất khác nhau:
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,rulecolor=\color{gray},numbers=left,firstnumber=41]
+domain = pyo.UnitInterval if relax else pyo.Binary
+m.x = pyo.Var(m.J, m.M, domain=domain)
+\end{Verbatim}
+Kiểm tra chéo bằng \code{core.relax\_integer\_vars} của Pyomo: cận $(0,1)$ được giữ và cũng cho $z_{\mathrm{LP}}=3$.
+\begin{block}{Lỗi E5: quên cận trên}
+\code{NonNegativeReals} cho LP $=3$ tại $(0;1{,}5)$ thay vì $3{,}5$, khoảng cách LP thành 40\% thay vì 30\%.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\section{Các loại cận và đọc log}
+
+\begin{frame}{Chiều cận của bài toán tối thiểu hóa}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+Tập nghiệm nguyên $X$ nằm trong miền LP $P$: $X\subseteq P$.
+\begin{block}{Chứng minh (bài toán có nghiệm, giá trị hữu hạn)}
+Lấy $x^{*}\in X$ tối ưu $\Rightarrow x^{*}\in P$\\
+$\Rightarrow z_{\mathrm{LP}}=\min_{P} c^{\top}x\le c^{\top}x^{*}=z^{*}$.\\
+Mọi $\hat x\in X$ khả thi: $z^{*}\le c^{\top}\hat x$.
+\end{block}
+\[
+\underbrace{z_{\mathrm{LP}}}_{\text{cận dưới}}\ \le\ z^{*}\ \le\ \underbrace{c^{\top}\hat x}_{\text{cận trên}}
+\]
+\end{column}
+\begin{column}{0.5\textwidth}
+Bài hai biến (kết quả chạy máy):\\[4pt]
+\begin{tikzpicture}[x=1.6cm]
+\draw[-Latex,thick] (2.8,0) -- (5.6,0);
+\foreach \v in {3,4,5} \draw (\v,0.08) -- (\v,-0.08) node[below,font=\scriptsize] {\v};
+\fill[hustred] (3.5,0) circle (2.5pt) node[above=3pt,font=\scriptsize] {$z_{\mathrm{LP}}=3{,}5$};
+\fill[ok] (5,0) circle (2.5pt) node[above=3pt,font=\scriptsize] {$z^{*}=\mathrm{UB}=5$};
+\end{tikzpicture}\\[6pt]
+\small
+\begin{itemize}
+\item Khoảng cách LP $=100(5-3{,}5)/5=30\%$, mẫu số là $z^{*}$.
+\item Phương án vi phạm ràng buộc (chi phí 0, 2, 3) không dùng làm cận trên được.
+\item Nếu $P_A\subseteq P_B$ thì $z^{A}_{\mathrm{LP}}\ge z^{B}_{\mathrm{LP}}$.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\hustthankyou
+
+\end{document}
